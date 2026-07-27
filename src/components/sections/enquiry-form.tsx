@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Loader2, UploadCloud, CheckCircle2 } from "lucide-react";
+import { Loader2, UploadCloud, CheckCircle2, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -18,22 +18,22 @@ import {
   site,
   timelineOptions,
 } from "@/lib/site";
+import {
+  HONEYPOT_FIELD,
+  MAX_PHOTOS,
+  MAX_PHOTO_BYTES,
+  MAX_TOTAL_UPLOAD_BYTES,
+  type EnquiryErrors,
+  type EnquiryFields,
+  formatBytes,
+  validateEnquiry,
+} from "@/lib/enquiry";
+import { compressImage } from "@/lib/compress-image";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "loading" | "success" | "error";
 
-type Fields = {
-  name: string;
-  phone: string;
-  email: string;
-  postcode: string;
-  service: string;
-  timeline: string;
-  budget: string;
-  description: string;
-};
-
-const initialFields: Fields = {
+const initialFields: EnquiryFields = {
   name: "",
   phone: "",
   email: "",
@@ -46,51 +46,123 @@ const initialFields: Fields = {
 
 const fieldLabel = "mb-[6px] block text-[13px] font-semibold text-slate-ui";
 
-function validate(fields: Fields) {
-  const errors: Partial<Record<keyof Fields, string>> = {};
-  if (!fields.name.trim()) errors.name = "Please enter your name.";
-  if (!fields.phone.trim() && !fields.email.trim()) {
-    errors.phone = "Enter a phone number or email so we can reply.";
-  }
-  if (fields.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
-    errors.email = "Please check your email address.";
-  }
-  if (!fields.postcode.trim()) errors.postcode = "Please add your postcode.";
-  return errors;
-}
-
 export function EnquiryForm() {
-  const [fields, setFields] = useState<Fields>(initialFields);
-  const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>(
-    {},
-  );
+  const [fields, setFields] = useState<EnquiryFields>(initialFields);
+  const [errors, setErrors] = useState<EnquiryErrors>({});
   const [status, setStatus] = useState<Status>("idle");
-  const [fileNames, setFileNames] = useState<string[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoNotices, setPhotoNotices] = useState<string[]>([]);
+  const [preparing, setPreparing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
-  function set<K extends keyof Fields>(key: K, value: Fields[K]) {
+  const totalBytes = photos.reduce((sum, file) => sum + file.size, 0);
+  const isFull = photos.length >= MAX_PHOTOS;
+
+  function set<K extends keyof EnquiryFields>(key: K, value: EnquiryFields[K]) {
     setFields((f) => ({ ...f, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   }
 
+  /**
+   * Take whatever the picker handed over, shrink it, and keep what fits.
+   *
+   * Selections accumulate rather than replace, so a visitor can add photos in
+   * batches — which means every rejection has to say which file it was about
+   * and why, otherwise photos would silently go missing.
+   */
+  async function handleFiles(selected: FileList | null) {
+    const incoming = Array.from(selected ?? []);
+    if (incoming.length === 0) return;
+
+    const notices: string[] = [];
+    const room = Math.max(0, MAX_PHOTOS - photos.length);
+
+    if (incoming.length > room) {
+      notices.push(
+        room === 0
+          ? `You've already attached the maximum of ${MAX_PHOTOS} photos. Remove one to add another.`
+          : `You can attach up to ${MAX_PHOTOS} photos, so only the first ${room} of those ${room === 1 ? "was" : "were"} added.`,
+      );
+    }
+
+    const accepted = incoming.slice(0, room);
+    if (accepted.length === 0) {
+      setPhotoNotices(notices);
+      return;
+    }
+
+    setPreparing(true);
+    const results = await Promise.all(accepted.map(compressImage));
+    setPreparing(false);
+
+    const next = [...photos];
+    let running = totalBytes;
+
+    results.forEach((result, index) => {
+      const original = accepted[index]!;
+      if (!result.ok) {
+        notices.push(`${original.name} wasn't added — ${result.reason}.`);
+        return;
+      }
+      const file = result.file;
+      if (file.size > MAX_PHOTO_BYTES) {
+        notices.push(
+          `${original.name} wasn't added — it's still ${formatBytes(file.size)} after compressing.`,
+        );
+        return;
+      }
+      if (running + file.size > MAX_TOTAL_UPLOAD_BYTES) {
+        notices.push(
+          `${original.name} wasn't added — it would take the total over ${formatBytes(MAX_TOTAL_UPLOAD_BYTES)}.`,
+        );
+        return;
+      }
+      next.push(file);
+      running += file.size;
+    });
+
+    setPhotos(next);
+    setPhotoNotices(notices);
+  }
+
+  function removePhoto(index: number) {
+    setPhotos((current) => current.filter((_, i) => i !== index));
+    setPhotoNotices([]);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const nextErrors = validate(fields);
+    const nextErrors = validateEnquiry(fields);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     setStatus("loading");
+    setErrorMessage(null);
     try {
-      // Photos are collected client-side for now; wire multipart upload when a
-      // storage/email backend is connected.
-      const res = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...fields, photoCount: fileNames.length }),
-      });
-      if (!res.ok) throw new Error("Request failed");
+      // Multipart rather than JSON, so the photos travel with the enquiry.
+      const body = new FormData();
+      for (const [key, value] of Object.entries(fields)) {
+        body.append(key, value);
+      }
+      body.append(HONEYPOT_FIELD, honeypotRef.current?.value ?? "");
+      for (const photo of photos) body.append("photos", photo, photo.name);
+
+      const res = await fetch("/api/enquiry", { method: "POST", body });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => null);
+        throw new Error(payload?.error ?? "Request failed");
+      }
       setStatus("success");
-    } catch {
+    } catch (err) {
+      // Only surface a message we wrote — the fallback covers network failures,
+      // where the thrown error is a browser string a customer can't act on.
+      setErrorMessage(
+        err instanceof Error && err.message !== "Request failed"
+          ? err.message
+          : null,
+      );
       setStatus("error");
     }
   }
@@ -210,15 +282,24 @@ export function EnquiryForm() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex w-full flex-col items-center gap-2 border border-dashed border-line-4 p-4 text-center text-[13.5px] text-muted-ink transition-colors hover:border-steel hover:text-slate-ui"
+            disabled={isFull || preparing}
+            className="flex w-full flex-col items-center gap-2 border border-dashed border-line-4 p-4 text-center text-[13.5px] text-muted-ink transition-colors hover:border-steel hover:text-slate-ui disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line-4 disabled:hover:text-muted-ink"
           >
-            <UploadCloud className="size-5" strokeWidth={1.75} />
-            {fileNames.length === 0 ? (
-              <span>Upload photos &nbsp;·&nbsp; drag &amp; drop or browse</span>
+            {preparing ? (
+              <Loader2 className="size-5 animate-spin" strokeWidth={1.75} />
             ) : (
-              <span className="text-slate-ui">
-                {fileNames.length}{" "}
-                {fileNames.length === 1 ? "photo" : "photos"} selected
+              <UploadCloud className="size-5" strokeWidth={1.75} />
+            )}
+            {preparing ? (
+              <span>Preparing photos…</span>
+            ) : isFull ? (
+              <span>
+                Maximum {MAX_PHOTOS} photos added — remove one to swap it
+              </span>
+            ) : (
+              <span>
+                Upload photos &nbsp;·&nbsp; up to {MAX_PHOTOS}
+                {photos.length > 0 && `, ${MAX_PHOTOS - photos.length} left`}
               </span>
             )}
           </button>
@@ -228,11 +309,62 @@ export function EnquiryForm() {
             accept="image/*"
             multiple
             className="hidden"
-            onChange={(e) =>
-              setFileNames(Array.from(e.target.files ?? []).map((f) => f.name))
-            }
+            onChange={(e) => {
+              void handleFiles(e.target.files);
+              // Clear it, or re-picking the same file fires no change event.
+              e.target.value = "";
+            }}
           />
+
+          {photos.length > 0 && (
+            <ul className="mt-2 flex flex-col gap-1">
+              {photos.map((photo, index) => (
+                <li
+                  key={`${photo.name}-${index}`}
+                  className="flex items-center gap-2 border border-line-4 px-3 py-2 text-[13px] text-slate-ui"
+                >
+                  <span className="min-w-0 flex-1 truncate">{photo.name}</span>
+                  <span className="shrink-0 text-muted-ink">
+                    {formatBytes(photo.size)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(index)}
+                    aria-label={`Remove ${photo.name}`}
+                    className="shrink-0 text-muted-ink transition-colors hover:text-destructive"
+                  >
+                    <X className="size-4" strokeWidth={2} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {photoNotices.length > 0 && (
+            <div
+              role="status"
+              className="mt-2 border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12.5px] text-destructive"
+            >
+              {photoNotices.map((notice) => (
+                <p key={notice}>{notice}</p>
+              ))}
+            </div>
+          )}
         </div>
+      </div>
+
+      {/* Honeypot. Hidden from sight and from screen readers, and skipped by
+          tabbing, so a human has no way to fill it in — but a bot will. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+        <label htmlFor={HONEYPOT_FIELD}>Website</label>
+        <input
+          ref={honeypotRef}
+          id={HONEYPOT_FIELD}
+          name={HONEYPOT_FIELD}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+        />
       </div>
 
       {status === "error" && (
@@ -242,7 +374,8 @@ export function EnquiryForm() {
         >
           {/* The form has just failed, so this needs to be a live route out —
               a tappable link rather than a number to copy down. */}
-          Something went wrong sending your enquiry. Please try again, or{" "}
+          {errorMessage ?? "Something went wrong sending your enquiry."} Please
+          try again, or{" "}
           <a href={site.phoneHref} className="font-semibold underline">
             call us
           </a>
@@ -252,7 +385,7 @@ export function EnquiryForm() {
 
       <button
         type="submit"
-        disabled={status === "loading"}
+        disabled={status === "loading" || preparing}
         className="mt-5 flex w-full items-center justify-center gap-2 bg-navy py-[15px] text-[15.5px] font-semibold text-white transition-colors hover:bg-[#1c3a5e] disabled:opacity-70"
       >
         {status === "loading" && <Loader2 className="size-4 animate-spin" />}
