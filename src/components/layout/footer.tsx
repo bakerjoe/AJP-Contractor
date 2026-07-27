@@ -5,6 +5,15 @@ import { Logo } from "@/components/site/logo";
 const footerLinkClass = "text-on-navy-4 hover:text-white transition-colors";
 
 /**
+ * Build credit. Kept out of `site.ts` on purpose — that file is AJP's own
+ * details, and this is the agency's.
+ */
+const builtBy = {
+  name: "Built By Baker",
+  url: "https://www.builtbybaker.co.uk",
+} as const;
+
+/**
  * The footer carries the site's internal linking. Every page is reachable from
  * here, which is how crawlers find the deeper service pages and how the towns
  * strip signals the service area on every single page.
@@ -93,10 +102,28 @@ export function Footer() {
           {towns.join(" · ")}
         </div>
 
-        <div className="flex flex-wrap justify-between gap-4 pt-[22px] text-[13px] text-[#7386a0]">
-          <span>
-            © {new Date().getFullYear()} {site.name}. All rights reserved.
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 pt-[22px] text-[13px] text-[#7386a0]">
+          {/* Each part wraps as a unit, so the credit never breaks mid-phrase
+              when the copyright line runs out of room on a phone. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>
+              © {new Date().getFullYear()} {site.name}. All rights reserved.
+            </span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <span className="whitespace-nowrap">
+              Made by{" "}
+              <a
+                href={builtBy.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={footerLinkClass}
+              >
+                {builtBy.name}
+              </a>
+            </span>
+          </div>
           <span>{site.serviceArea.join(" · ")}</span>
         </div>
       </div>
