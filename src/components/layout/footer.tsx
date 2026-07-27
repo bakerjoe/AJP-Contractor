@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { site, towns } from "@/lib/site";
+import { Logo } from "@/components/site/logo";
+
+const footerLinkClass = "text-on-navy-4 hover:text-white transition-colors";
+
+/**
+ * The footer carries the site's internal linking. Every page is reachable from
+ * here, which is how crawlers find the deeper service pages and how the towns
+ * strip signals the service area on every single page.
+ */
+const columns = [
+  {
+    heading: "Services",
+    links: [
+      { label: "Silicone render", href: "/services/silicone-render" },
+      { label: "Monocouche render", href: "/services/monocouche-render" },
+      { label: "Smooth render", href: "/services/smooth-render" },
+      { label: "Brickwork & walls", href: "/services/brickwork" },
+      { label: "All services", href: "/services" },
+    ],
+  },
+  {
+    heading: "Company",
+    links: [
+      { label: "About us", href: "/about" },
+      { label: "Gallery", href: "/gallery" },
+      { label: "Reviews", href: "/reviews" },
+      { label: "Areas we cover", href: "/areas-we-cover" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+];
+
+export function Footer() {
+  return (
+    <footer className="bg-navy-deep text-on-navy-4">
+      <div className="container-1200 pt-[60px] pb-[30px]">
+        <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-11 nav:grid-cols-2 wide:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <Logo variant="footer" className="mb-4" />
+            <p className="max-w-[300px] text-[14px] leading-[1.6]">
+              Specialist rendering and brickwork across Cheshire, South
+              Manchester and the North West.
+            </p>
+          </div>
+
+          {columns.map((col) => (
+            <div key={col.heading}>
+              <h2 className="mb-4 text-[13px] font-sans font-bold uppercase tracking-[0.1em] text-white">
+                {col.heading}
+              </h2>
+              <div className="flex flex-col gap-[9px] text-[14px]">
+                {col.links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={footerLinkClass}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div>
+            <h2 className="mb-4 text-[13px] font-sans font-bold uppercase tracking-[0.1em] text-white">
+              Contact
+            </h2>
+            <div className="flex flex-col gap-[9px] text-[14px]">
+              <a href={site.phoneHref} className={footerLinkClass}>
+                {site.callLabel}
+              </a>
+              <a href={site.emailHref} className={footerLinkClass}>
+                {site.email}
+              </a>
+              <a
+                href={site.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={footerLinkClass}
+              >
+                WhatsApp us
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Coverage strip — reinforces the service area sitewide. */}
+        <div className="border-b border-white/10 py-[22px] text-[13px] leading-[1.9] text-[#7386a0]">
+          <span className="text-on-navy-4">Also covering: </span>
+          {towns.join(" · ")}
+        </div>
+
+        <div className="flex flex-wrap justify-between gap-4 pt-[22px] text-[13px] text-[#7386a0]">
+          <span>
+            © {new Date().getFullYear()} {site.name}. All rights reserved.
+          </span>
+          <span>{site.serviceArea.join(" · ")}</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
