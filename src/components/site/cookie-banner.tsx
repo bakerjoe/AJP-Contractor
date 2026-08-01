@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
+import { analyticsEvents, track } from "@/lib/analytics";
+
 import {
   CONSENT_REOPEN_EVENT,
   getConsentPromptServerSnapshot,
@@ -44,6 +46,11 @@ export function CookieBanner() {
 
   const choose = useCallback((choice: ConsentChoice) => {
     writeConsent(choice);
+    // Sent after the consent update, so an "accept" is recorded with storage
+    // already granted. A decline still reaches GA as a cookieless ping, which
+    // is the point — it's how you tell what share of traffic is being modelled
+    // rather than measured.
+    track(analyticsEvents.cookieConsent, { choice });
     setReopened(false);
   }, []);
 

@@ -74,9 +74,6 @@ export function writeConsent(choice: ConsentChoice): void {
   for (const listener of listeners) listener();
 }
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
-}
+// The `Window.gtag` declaration lives in `lib/analytics.ts`, which owns
+// everything else to do with the tag. Global augmentation is program-wide, so
+// it applies here without an import.

@@ -29,6 +29,7 @@ import {
   validateEnquiry,
 } from "@/lib/enquiry";
 import { compressImage } from "@/lib/compress-image";
+import { analyticsEvents, track, type FormLocation } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -46,7 +47,12 @@ const initialFields: EnquiryFields = {
 
 const fieldLabel = "mb-[6px] block text-[13px] font-semibold text-slate-ui";
 
-export function EnquiryForm() {
+export function EnquiryForm({
+  location = "contact-page",
+}: {
+  /** Which of the two placements this is — reported with every form event. */
+  location?: FormLocation;
+} = {}) {
   const [fields, setFields] = useState<EnquiryFields>(initialFields);
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [status, setStatus] = useState<Status>("idle");
@@ -56,11 +62,25 @@ export function EnquiryForm() {
   const [preparing, setPreparing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
+  /** Ref, not state — starting the form must not cause a re-render. */
+  const startedRef = useRef(false);
 
   const totalBytes = photos.reduce((sum, file) => sum + file.size, 0);
   const isFull = photos.length >= MAX_PHOTOS;
 
+  /**
+   * Fired once, on the first field a visitor actually touches. Paired with
+   * `generate_lead` this gives the drop-off rate, which is the number that
+   * tells you whether the form itself is the thing losing enquiries.
+   */
+  function markStarted() {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    track(analyticsEvents.enquiryStart, { form_location: location });
+  }
+
   function set<K extends keyof EnquiryFields>(key: K, value: EnquiryFields[K]) {
+    markStarted();
     setFields((f) => ({ ...f, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   }
@@ -75,6 +95,10 @@ export function EnquiryForm() {
   async function handleFiles(selected: FileList | null) {
     const incoming = Array.from(selected ?? []);
     if (incoming.length === 0) return;
+
+    // Attaching a photo counts as starting the form — plenty of people add
+    // pictures before they type anything.
+    markStarted();
 
     const notices: string[] = [];
     const room = Math.max(0, MAX_PHOTOS - photos.length);
@@ -136,10 +160,20 @@ export function EnquiryForm() {
     e.preventDefault();
     const nextErrors = validateEnquiry(fields);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      track(analyticsEvents.enquiryError, {
+        form_location: location,
+        error_type: "validation",
+        // Which fields, not what was typed — no personal data leaves here.
+        fields: Object.keys(nextErrors).join(","),
+      });
+      return;
+    }
 
     setStatus("loading");
     setErrorMessage(null);
+    /** Set once the server answers, so a thrown fetch is distinguishable. */
+    let httpStatus: number | undefined;
     try {
       // Multipart rather than JSON, so the photos travel with the enquiry.
       const body = new FormData();
@@ -150,12 +184,33 @@ export function EnquiryForm() {
       for (const photo of photos) body.append("photos", photo, photo.name);
 
       const res = await fetch("/api/enquiry", { method: "POST", body });
+      httpStatus = res.status;
       if (!res.ok) {
         const payload = await res.json().catch(() => null);
         throw new Error(payload?.error ?? "Request failed");
       }
+
+      /**
+       * The lead event goes here and nowhere else — this is the only point at
+       * which we know the enquiry reached the inbox rather than a 503 from an
+       * unconfigured mailer. Nothing identifying is sent: the service and
+       * budget are fixed dropdown values, and the postcode, name and contact
+       * details deliberately stay out of it.
+       */
+      track(analyticsEvents.generateLead, {
+        form_location: location,
+        service: fields.service,
+        budget: fields.budget,
+        photo_count: photos.length,
+      });
       setStatus("success");
     } catch (err) {
+      track(analyticsEvents.enquiryError, {
+        form_location: location,
+        error_type: httpStatus === undefined ? "network" : "server",
+        status: httpStatus,
+      });
+
       // Only surface a message we wrote — the fallback covers network failures,
       // where the thrown error is a browser string a customer can't act on.
       setErrorMessage(

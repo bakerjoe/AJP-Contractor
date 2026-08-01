@@ -141,7 +141,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <EnquiryForm />
+          <EnquiryForm location="contact-page" />
         </div>
       </section>
 

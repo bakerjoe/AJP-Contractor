@@ -62,7 +62,7 @@ export function Enquiry() {
           </div>
         </div>
 
-        <EnquiryForm />
+        <EnquiryForm location="homepage" />
       </div>
     </section>
   );
