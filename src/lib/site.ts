@@ -28,6 +28,12 @@ export const site = {
   emailHref: "mailto:enquiries@ajpcontractor.info",
   googleReviewsUrl: "https://g.page/r/CZvRf_wNBQ6DEAE/review",
   checkatradeUrl: "https://www.checkatrade.com/trades/ajpcontractor",
+  /**
+   * GA4 measurement ID. Public by design — it ships in the page source of every
+   * site that uses it, so there is nothing to hide in an env var. Kept here
+   * rather than inline in the component so swapping properties is one edit.
+   */
+  gaMeasurementId: "G-HJY2KCW9YY",
   serviceArea: [
     "Cheshire",
     "South Manchester",
@@ -37,6 +43,35 @@ export const site = {
     "Chester",
     "North Wales",
   ],
+} as const;
+
+/**
+ * Registered-entity and compliance details, used only by the privacy policy.
+ *
+ * ⚠️ THE THREE PLACEHOLDERS BELOW MUST BE FILLED IN BEFORE LAUNCH. They render
+ * verbatim on /privacy, so an unfilled value is visible to the public — that is
+ * deliberate, a silently-omitted company number is worse than an obvious gap.
+ *
+ * `retention` states what we promise in the policy. The analytics figure must
+ * be kept in step with the *actual* data-retention setting in the GA4 property
+ * (Admin → Data settings → Data retention) — GA4 defaults to 2 months, so
+ * saying 14 here means someone has to go and change it.
+ */
+export const legalEntity = {
+  /** TODO(joe): from Companies House. */
+  companyNumber: "[company number to be added]",
+  /** TODO(joe): the registered office as filed, not the site address. */
+  registeredOffice: "[registered office address to be added]",
+  /** TODO(joe): ICO data-protection fee registration — ico.org.uk/registration. */
+  icoRegistration: "[ICO registration number to be added]",
+  /** Hosting provider named in the policy's processor list. */
+  hostingProvider: "Vercel Inc.",
+  policyUpdated: "1 August 2026",
+  retention: {
+    unsuccessfulEnquiries: "12 months",
+    customerRecords: "6 years",
+    analytics: "14 months",
+  },
 } as const;
 
 /** Build-time layout toggles from the design prototype. */

@@ -4,6 +4,8 @@ import "./globals.css";
 import { layoutFlags, site } from "@/lib/site";
 import { localBusinessSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/site/json-ld";
+import { Analytics } from "@/components/site/analytics";
+import { CookieBanner } from "@/components/site/cookie-banner";
 import { TopBar } from "@/components/layout/top-bar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -77,6 +79,8 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
+        <Analytics />
+        <CookieBanner />
       </body>
     </html>
   );

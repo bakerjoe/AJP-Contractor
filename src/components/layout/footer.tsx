@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site, towns } from "@/lib/site";
 import { Logo } from "@/components/site/logo";
+import { CookiePreferencesButton } from "@/components/layout/cookie-preferences-button";
 
 const footerLinkClass = "text-on-navy-4 hover:text-white transition-colors";
 
@@ -123,6 +124,16 @@ export function Footer() {
                 {builtBy.name}
               </a>
             </span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <Link href="/privacy" className={footerLinkClass}>
+              Privacy &amp; cookies
+            </Link>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <CookiePreferencesButton className={footerLinkClass} />
           </div>
           <span>{site.serviceArea.join(" · ")}</span>
         </div>

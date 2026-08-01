@@ -15,6 +15,10 @@ const staticPages: { path: string; priority: number; changeFrequency: MetadataRo
   { path: "/about", priority: 0.6, changeFrequency: "yearly" },
   { path: "/reviews", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.8, changeFrequency: "yearly" },
+  // Listed so it's indexable — a reachable privacy policy is a trust signal
+  // Google looks for on a local business site — but at the lowest priority,
+  // because it must never outrank a service page for anything.
+  { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

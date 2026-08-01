@@ -35,9 +35,18 @@ function env(name: string, fallback: string): string {
   return value ? value : fallback;
 }
 
+/**
+ * Sending happens from the `enquiries.` subdomain, which is what's verified in
+ * Resend — a dedicated subdomain keeps this mail's sending reputation separate
+ * from the apex domain AJP send their own email from.
+ *
+ * Note this is NOT the same address as `TO_ADDRESS` below, despite the
+ * resemblance: `noreply@enquiries.ajpcontractor.info` is a sending identity on
+ * the verified subdomain, `enquiries@ajpcontractor.info` is a real inbox.
+ */
 const FROM_ADDRESS = env(
   "ENQUIRY_FROM_EMAIL",
-  `${site.shortName} Website <website@ajpcontractor.info>`,
+  `${site.shortName} Website <noreply@enquiries.ajpcontractor.info>`,
 );
 
 const TO_ADDRESS = env("ENQUIRY_TO_EMAIL", site.email);
@@ -162,7 +171,11 @@ export async function POST(request: Request) {
     to: TO_ADDRESS,
     // The customer goes in reply-to, never in `from` — sending as them would
     // fail their domain's SPF/DMARC and land the whole lot in spam.
-    replyTo: fields.email.trim() || undefined,
+    //
+    // Falling back to AJP's own inbox matters: a phone-only enquiry leaves no
+    // customer address, and without this a reply would go to the unmonitored
+    // `noreply@` sending identity and bounce.
+    replyTo: fields.email.trim() || TO_ADDRESS,
     subject: buildSubject(fields),
     text: buildText(fields, photos),
     html: buildHtml(fields, photos),
