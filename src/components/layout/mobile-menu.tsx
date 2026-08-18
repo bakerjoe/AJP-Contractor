@@ -10,7 +10,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { nav, site } from "@/lib/site";
+import { nav } from "@/lib/site";
 import { Logo } from "@/components/site/logo";
 
 /** Hamburger + slide-over navigation shown below the 760px breakpoint. */
@@ -77,20 +77,17 @@ export function MobileMenu() {
             Areas We Cover
           </Link>
         </nav>
-        <div className="mt-auto flex flex-col gap-3 border-t border-line p-6">
-          <a
-            href={site.phoneHref}
-            className="border border-line-4 px-[22px] py-[13px] text-center text-[14.5px] font-semibold text-navy hover:bg-surface"
-          >
-            {site.callLabel}
-          </a>
+        <div className="mt-auto border-t border-line p-6">
           <Link
             href="/contact"
             onClick={close}
-            className="bg-navy px-[22px] py-[13px] text-center text-[14.5px] font-semibold text-white hover:bg-[#1c3a5e]"
+            className="block bg-navy px-[22px] py-[13px] text-center text-[14.5px] font-semibold text-white hover:bg-[#1c3a5e]"
           >
-            Get a quote
+            Get a free quote
           </Link>
+          <p className="mt-3 text-center text-[12.5px] leading-[1.6] text-muted-ink">
+            Free site visit, no obligation
+          </p>
         </div>
       </SheetContent>
     </Sheet>

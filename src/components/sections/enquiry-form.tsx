@@ -427,12 +427,13 @@ export function EnquiryForm({
           role="alert"
           className="mt-4 border border-destructive/30 bg-destructive/5 px-3 py-2 text-[13.5px] text-destructive"
         >
-          {/* The form has just failed, so this needs to be a live route out —
-              a tappable link rather than a number to copy down. */}
+          {/* The form has just failed, so this needs to be a live route out.
+              Email rather than the phone, which is no longer offered — and the
+              visitor's typing isn't lost, they can paste it into the message. */}
           {errorMessage ?? "Something went wrong sending your enquiry."} Please
           try again, or{" "}
-          <a href={site.phoneHref} className="font-semibold underline">
-            call us
+          <a href={site.emailHref} className="font-semibold underline">
+            email us directly
           </a>
           .
         </p>

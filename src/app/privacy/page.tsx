@@ -94,7 +94,7 @@ const sections: PolicySection[] = [
       },
       {
         kind: "p",
-        text: "If you contact us by phone, email or WhatsApp instead, we hold whatever you choose to tell us in that conversation.",
+        text: "If you contact us by email or WhatsApp instead, we hold whatever you choose to tell us in that conversation.",
       },
       {
         kind: "p",

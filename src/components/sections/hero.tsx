@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { reviewStats, site } from "@/lib/site";
-import { CTA } from "@/components/site/cta";
+import { reviewStats } from "@/lib/site";
+import { CTA, CtaAssurance } from "@/components/site/cta";
 import { Diamond, Eyebrow, Stars } from "@/components/site/primitives";
 
 /**
@@ -43,14 +43,15 @@ export function Hero() {
             clear communication and genuine attention to detail from first
             enquiry through to completion.
           </p>
-          <div className="mb-[34px] flex flex-wrap justify-center gap-[14px] nav:justify-start">
+          {/* A single action. The "Call now" button that sat beside this one
+              split the hero's intent in two; the form is now the only thing
+              being asked for, with the objections it raises answered under it. */}
+          <div className="mb-[18px] flex flex-wrap justify-center gap-[14px] nav:justify-start">
             <CTA href="/contact" variant="light" size="lg">
               Request a quotation
             </CTA>
-            <CTA href={site.phoneHref} variant="ghost-light" size="lg">
-              {site.callLabel}
-            </CTA>
           </div>
+          <CtaAssurance className="mb-[30px]" />
           <div className="flex flex-wrap justify-center gap-4 text-[14px] text-on-navy-3 nav:justify-start nav:gap-[30px]">
             <span className="flex items-center gap-[9px]">
               <Stars tone="gold-navy" /> {reviewStats.checkatradeScore}/

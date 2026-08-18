@@ -1,11 +1,14 @@
 import { site } from "@/lib/site";
-import { CTA } from "@/components/site/cta";
+import { CTA, CtaAssurance } from "@/components/site/cta";
 import { Eyebrow } from "@/components/site/primitives";
 
 /**
  * Closing conversion band. The brief asks for a strong call to action on every
- * page — this sits directly above the footer on each interior page, offering
- * the three routes the client wanted: quote form, phone and WhatsApp.
+ * page — this sits directly above the footer on each interior page.
+ *
+ * The enquiry form is the primary action. WhatsApp is kept as the one secondary
+ * route, for the visitor who wants to fire over a photo without filling
+ * anything in; the phone button that used to sit between them is gone.
  */
 export function CtaBand({
   title = "Let's discuss your project",
@@ -27,12 +30,9 @@ export function CtaBand({
           <p className="mb-[32px] text-[16.5px] leading-[1.6] text-on-navy">
             {body}
           </p>
-          <div className="flex flex-wrap gap-[14px]">
+          <div className="mb-[18px] flex flex-wrap gap-[14px]">
             <CTA href="/contact" variant="light" size="lg">
               Request a quotation
-            </CTA>
-            <CTA href={site.phoneHref} variant="ghost-light" size="lg">
-              {site.callLabel}
             </CTA>
             <CTA
               href={site.whatsappHref}
@@ -41,9 +41,10 @@ export function CtaBand({
               target="_blank"
               rel="noopener noreferrer"
             >
-              WhatsApp
+              WhatsApp us
             </CTA>
           </div>
+          <CtaAssurance />
         </div>
       </div>
     </section>

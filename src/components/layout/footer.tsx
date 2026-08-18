@@ -79,9 +79,11 @@ export function Footer() {
               Contact
             </h2>
             <div className="flex flex-col gap-[9px] text-[14px]">
-              <a href={site.phoneHref} className={footerLinkClass}>
-                {site.callLabel}
-              </a>
+              {/* Form first — it is the route the client wants enquiries to
+                  take, and the only one that arrives with photos attached. */}
+              <Link href="/contact" className={footerLinkClass}>
+                Request a quotation
+              </Link>
               <a href={site.emailHref} className={footerLinkClass}>
                 {site.email}
               </a>

@@ -11,18 +11,19 @@ export const site = {
   tagline: "Rendering & Brickwork",
   url: "https://www.ajpcontractor.info",
   /**
-   * The number is deliberately never printed as text — every route to it is a
-   * "Call now" button instead, so there's one obvious action rather than a
-   * string to copy down. `phoneDisplay` was removed rather than left unused, so
-   * that reinstating the visible number is a deliberate edit here and not
-   * something that creeps back into one template.
+   * ⚠️ The phone route was withdrawn at the client's request — every CTA on the
+   * site now pushes to the enquiry form, so that enquiries arrive as a written
+   * record with photos rather than as a missed call from scaffold.
    *
-   * It is still reachable: `tel:` needs the digits, and `localBusinessSchema()`
-   * publishes them to Google as structured data. This hides the number from the
-   * page, not from the web.
+   * This is the ONLY remaining use: the privacy policy names a telephone number
+   * for the data controller, which the client asked to keep. Nothing else on
+   * the site may link to it. `localBusinessSchema()` no longer publishes the
+   * number to Google either, so search results won't offer a call button.
+   *
+   * To reinstate calling, add the button back deliberately — `callLabel` was
+   * deleted rather than left unused so it can't creep back into a template.
    */
   phoneHref: "tel:07412831146",
-  callLabel: "Call now",
   whatsappHref: "https://wa.me/447412831146",
   email: "enquiries@ajpcontractor.info",
   emailHref: "mailto:enquiries@ajpcontractor.info",

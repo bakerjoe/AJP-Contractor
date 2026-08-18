@@ -41,7 +41,7 @@ const intro = [
 const commitments = [
   {
     title: "We survey before we quote",
-    body: "No square-metre rate over the phone. We come out, look at the walls, and quote the job in front of us.",
+    body: "No square-metre rate sent back sight unseen. We come out, look at the walls, and quote the job in front of us.",
   },
   {
     title: "Detailed written quotations",

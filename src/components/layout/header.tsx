@@ -79,17 +79,13 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-4">
-          <a
-            href={site.phoneHref}
-            className="hidden border border-line-4 px-[22px] py-[11px] text-[14.5px] font-semibold leading-none tracking-[0.01em] text-navy transition-colors hover:bg-surface nav:inline-block"
-          >
-            {site.callLabel}
-          </a>
+          {/* One header action, not two. The "Call now" button that used to sit
+              beside this was the only thing competing with the form. */}
           <Link
             href="/contact"
             className="hidden bg-navy px-[22px] py-[11px] text-[14.5px] font-semibold tracking-[0.01em] text-white transition-colors hover:bg-[#1c3a5e] nav:inline-block"
           >
-            Get a quote
+            Get a free quote
           </Link>
           <MobileMenu />
         </div>

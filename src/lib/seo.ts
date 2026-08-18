@@ -55,7 +55,9 @@ export function localBusinessSchema() {
     description:
       "Specialist rendering and brickwork contractors covering Cheshire, South Manchester, Wirral, Liverpool, Wigan, Chester and North Wales.",
     url: site.url,
-    telephone: "+447412831146",
+    // No `telephone`. The client withdrew the phone route from the site, and
+    // publishing it here would put a call button back into search results.
+    // The Google Business Profile carries the number independently.
     email: site.email,
     priceRange: "££",
     address: {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { areaRegions, site } from "@/lib/site";
+import { areaRegions } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageHero } from "@/components/page/page-hero";
@@ -138,9 +138,9 @@ export default function AreasPage() {
         </div>
         <p className="mt-7 max-w-[720px] text-[16px] leading-[1.7] text-body-2">
           Not sure whether we reach you?{" "}
-          <a href={site.phoneHref} className="font-semibold text-link hover:underline">
-            Give us a call
-          </a>{" "}
+          <Link href="/contact" className="font-semibold text-link hover:underline">
+            Send us your postcode
+          </Link>{" "}
           and ask — it takes a minute and we&rsquo;ll give you a straight answer.
         </p>
       </Section>

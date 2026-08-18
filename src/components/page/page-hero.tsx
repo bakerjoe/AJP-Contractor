@@ -1,16 +1,14 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { site } from "@/lib/site";
-import { CTA } from "@/components/site/cta";
+import { CTA, CtaAssurance } from "@/components/site/cta";
 import { Eyebrow } from "@/components/site/primitives";
 
 export type Crumb = { name: string; path: string };
 
 /**
  * Standard interior-page banner: navy gradient, breadcrumb trail, a single H1
- * and the two primary CTAs. Every page below the homepage uses this so the
- * heading hierarchy and CTA placement stay consistent for both users and
- * crawlers.
+ * and one primary CTA. Every page below the homepage uses this so the heading
+ * hierarchy and CTA placement stay consistent for both users and crawlers.
  */
 export function PageHero({
   eyebrow,
@@ -65,14 +63,12 @@ export function PageHero({
           <p className="mb-[32px] max-w-[620px] text-[17.5px] leading-[1.6] text-on-navy">
             {intro}
           </p>
-          <div className="flex flex-wrap gap-[14px]">
+          <div className="mb-[18px] flex flex-wrap gap-[14px]">
             <CTA href={primaryHref} variant="light" size="lg">
               {primaryLabel}
             </CTA>
-            <CTA href={site.phoneHref} variant="ghost-light" size="lg">
-              {site.callLabel}
-            </CTA>
           </div>
+          <CtaAssurance />
         </div>
       </div>
     </section>

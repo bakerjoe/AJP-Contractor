@@ -12,9 +12,13 @@ import {
  * Records taps on the site's contact links.
  *
  * One delegated listener on the document rather than a handler on each link:
- * there are fourteen `tel:` links alone, spread across the top bar, header,
- * mobile menu, every page hero, the CTA bands, the footer and the 404 — and
- * any new one added later is covered without anybody remembering to wire it up.
+ * the `mailto:` and WhatsApp links are spread across the footer, the homepage
+ * enquiry section and the contact page, and any new one added later is covered
+ * without anybody remembering to wire it up.
+ *
+ * `tel:` is still matched even though the phone route was withdrawn from the
+ * site — the privacy policy keeps one, and if calling is ever reinstated the
+ * tracking is already there.
  *
  * `capture: true` matters. A tap on a `tel:` link hands off to the dialler and
  * can tear the page down; capturing means we've already queued the event by the

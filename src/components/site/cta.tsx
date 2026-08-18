@@ -37,3 +37,38 @@ export function CTA({ className, variant, size, ...props }: CTAProps) {
     <a className={cn(ctaVariants({ variant, size }), className)} {...props} />
   );
 }
+
+/**
+ * Reassurance line that sits directly beneath a primary CTA.
+ *
+ * The phone route was removed at the client's request, so every button on the
+ * site now points at the enquiry form. That makes the button a bigger ask than
+ * it used to be — a form takes longer than a tap on a number — so this answers
+ * the two objections a quick call used to settle ("what will this cost me?" and
+ * "how long before somebody gets back to me?") at the point of commitment.
+ *
+ * Kept next to `CTA` rather than in `primitives.tsx` because the two are always
+ * used together, and the promises here are only true while the form is the
+ * primary route.
+ */
+export function CtaAssurance({
+  tone = "light",
+  className,
+}: {
+  /** `light` on the navy bands, `dark` on light sections. */
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  return (
+    <p
+      className={cn(
+        "text-[13.5px] leading-[1.65]",
+        tone === "light" ? "text-on-navy-3" : "text-muted-ink",
+        className,
+      )}
+    >
+      <span className="block">Free site visit &middot; no obligation</span>
+      <span className="block">We reply within one working day</span>
+    </p>
+  );
+}

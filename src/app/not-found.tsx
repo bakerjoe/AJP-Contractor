@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { site } from "@/lib/site";
 import { CTA } from "@/components/site/cta";
 import { Eyebrow } from "@/components/site/primitives";
 import { servicePages } from "@/lib/services";
@@ -24,8 +23,8 @@ export default function NotFound() {
             <CTA href="/" variant="light" size="lg">
               Back to the homepage
             </CTA>
-            <CTA href={site.phoneHref} variant="ghost-light" size="lg">
-              {site.callLabel}
+            <CTA href="/contact" variant="ghost-light" size="lg">
+              Request a quotation
             </CTA>
           </div>
         </div>

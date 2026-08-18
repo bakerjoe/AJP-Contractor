@@ -1,4 +1,4 @@
-import { Phone, Mail } from "lucide-react";
+import { MessageCircle, Mail } from "lucide-react";
 import { site } from "@/lib/site";
 import { Eyebrow } from "@/components/site/primitives";
 import { EnquiryForm } from "@/components/sections/enquiry-form";
@@ -8,14 +8,20 @@ function ContactRow({
   label,
   value,
   href,
+  external,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   href: string;
+  external?: boolean;
 }) {
   return (
-    <a href={href} className="flex items-center gap-[14px] text-white">
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="flex items-center gap-[14px] text-white"
+    >
       <span className="flex size-[42px] shrink-0 items-center justify-center border border-white/25">
         {icon}
       </span>
@@ -46,12 +52,16 @@ export function Enquiry() {
             our team will be in touch with clear, honest advice and a detailed
             quotation.
           </p>
+          {/* The form beside this is the route we want. These two are the
+              fallbacks for someone who won't fill one in — the phone row that
+              used to head this list has been withdrawn. */}
           <div className="flex flex-col gap-[18px]">
             <ContactRow
-              icon={<Phone className="size-[18px]" strokeWidth={1.75} />}
-              label="Phone"
-              value={site.callLabel}
-              href={site.phoneHref}
+              icon={<MessageCircle className="size-[18px]" strokeWidth={1.75} />}
+              label="WhatsApp"
+              value="Message us"
+              href={site.whatsappHref}
+              external
             />
             <ContactRow
               icon={<Mail className="size-[18px]" strokeWidth={1.75} />}

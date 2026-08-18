@@ -1,4 +1,4 @@
-import { Phone, Mail, MessageCircle, MapPin } from "lucide-react";
+import { ClipboardList, Mail, MessageCircle, MapPin } from "lucide-react";
 import { site } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/site/json-ld";
@@ -10,7 +10,7 @@ import { EnquiryForm } from "@/components/sections/enquiry-form";
 export const metadata = pageMetadata({
   title: "Contact & Free Quotation",
   description:
-    "Request a detailed written quotation for rendering or brickwork across Cheshire, South Manchester, the Wirral, Liverpool, Wigan and Chester. Call us, WhatsApp us or send the enquiry form.",
+    "Request a detailed written quotation for rendering or brickwork across Cheshire, South Manchester, the Wirral, Liverpool, Wigan and Chester. Send the enquiry form, WhatsApp us or drop us an email.",
   path: "/contact",
   keywords: [
     "rendering quote Cheshire",
@@ -22,7 +22,7 @@ export const metadata = pageMetadata({
 const faqs = [
   {
     q: "How quickly will you get back to me?",
-    a: "Usually the same working day, and always within one. If you catch us on scaffold we may not answer the phone, so a WhatsApp or the enquiry form is often the quickest route to a reply.",
+    a: "Usually the same working day, and always within one. The enquiry form is the quickest route to a useful reply — it reaches us whether or not we are up on scaffold, and it lets you attach photos so our first answer can be a real one rather than a request for more information.",
   },
   {
     q: "Is a quotation free?",
@@ -38,13 +38,18 @@ const faqs = [
   },
 ];
 
+/**
+ * Ordered by how much we want them used. The enquiry form leads because it is
+ * the only route that arrives with photos, a postcode and a timescale already
+ * attached, which is what lets the first reply be a useful one.
+ */
 const contactMethods = [
   {
-    icon: Phone,
-    label: "Phone",
-    value: site.callLabel,
-    href: site.phoneHref,
-    note: "Monday to Saturday",
+    icon: ClipboardList,
+    label: "Enquiry form",
+    value: "Send your details",
+    href: "#enquiry-form",
+    note: "Fastest route to a quotation",
   },
   {
     icon: MessageCircle,
