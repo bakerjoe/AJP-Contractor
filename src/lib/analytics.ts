@@ -47,8 +47,8 @@ export function track(
   window.gtag?.("event", event, clean);
 }
 
-/** Where an enquiry form is rendered — the site has two. */
-export type FormLocation = "homepage" | "contact-page";
+/** Where an enquiry form is rendered: the two site forms, plus the ads landing pages. */
+export type FormLocation = "homepage" | "contact-page" | "landing-page";
 
 /** How a visitor chose to get in touch. */
 export type ContactMethod = "phone" | "email" | "whatsapp";

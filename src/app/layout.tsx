@@ -10,6 +10,7 @@ import { InteractionTracker } from "@/components/site/interaction-tracker";
 import { TopBar } from "@/components/layout/top-bar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { HideOnLanding } from "@/components/layout/hide-on-landing";
 
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -76,10 +77,15 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-white text-body">
         {/* Business entity — emitted once; per-page schemas reference it. */}
         <JsonLd data={localBusinessSchema()} />
-        {layoutFlags.showTopBar && <TopBar />}
-        <Header />
+        {/* The ads landing pages (/quote/*) carry their own header and footer. */}
+        <HideOnLanding>
+          {layoutFlags.showTopBar && <TopBar />}
+          <Header />
+        </HideOnLanding>
         {children}
-        <Footer />
+        <HideOnLanding>
+          <Footer />
+        </HideOnLanding>
         <Analytics />
         <InteractionTracker />
         <CookieBanner />
