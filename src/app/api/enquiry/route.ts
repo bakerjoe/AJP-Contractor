@@ -3,6 +3,9 @@ import { Resend } from "resend";
 import {
   HONEYPOT_FIELD,
   MAX_PHOTOS,
+  MAX_SOURCE_LENGTH,
+  SOURCE_FIELDS,
+  type EnquirySource,
   MAX_PHOTO_BYTES,
   MAX_TOTAL_UPLOAD_BYTES,
   type EnquiryFields,
@@ -120,6 +123,8 @@ export async function POST(request: Request) {
     description: readField(form, "description"),
   };
 
+  const source = readSource(form);
+
   const errors = validateEnquiry(fields);
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ error: "Missing required fields", errors }, { status: 422 });
@@ -176,9 +181,9 @@ export async function POST(request: Request) {
     // customer address, and without this a reply would go to the unmonitored
     // `noreply@` sending identity and bounce.
     replyTo: fields.email.trim() || TO_ADDRESS,
-    subject: buildSubject(fields),
-    text: buildText(fields, photos),
-    html: buildHtml(fields, photos),
+    subject: buildSubject(fields, source),
+    text: buildText(fields, photos, source),
+    html: buildHtml(fields, photos, source),
     attachments: attachments.length > 0 ? attachments : undefined,
   });
 
@@ -196,6 +201,16 @@ function readField(form: FormData, key: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** Ad-tracking fields from a landing page. Absent on the site's own forms. */
+function readSource(form: FormData): EnquirySource {
+  const source: EnquirySource = {};
+  for (const key of SOURCE_FIELDS) {
+    const value = readField(form, key).slice(0, MAX_SOURCE_LENGTH);
+    if (value) source[key] = value;
+  }
+  return source;
+}
+
 /**
  * Attachment names reach a mail client, so strip anything path-like and cap the
  * length. Falls back to a positional name if nothing usable survives.
@@ -209,13 +224,30 @@ function safeFilename(name: string, index: number): string {
   return cleaned || `photo-${index + 1}.jpg`;
 }
 
-function buildSubject(fields: EnquiryFields): string {
+function buildSubject(fields: EnquiryFields, source: EnquirySource): string {
   const service = normaliseChoice(fields.service, enquiryChoiceOptions.service);
-  return `New enquiry — ${fields.name}, ${fields.postcode} (${service})`;
+  // Paid enquiries are flagged in the subject so they stand out in the inbox.
+  const tag = source.campaign ? "[Google Ads] " : "";
+  return `${tag}New enquiry — ${fields.name}, ${fields.postcode} (${service})`;
 }
 
 /** Rows shown in the email, in the order they're most useful when calling back. */
-function summaryRows(fields: EnquiryFields): Array<[string, string]> {
+function summaryRows(
+  fields: EnquiryFields,
+  source: EnquirySource = {},
+): Array<[string, string]> {
+  const sourceRows: Array<[string, string]> = [];
+  if (source.landing_page) {
+    sourceRows.push([
+      "Came from",
+      `Google Ads: ${source.campaign ?? "unknown"} landing page (${source.landing_page}${
+        source.variant ? `, ${source.variant}` : ""
+      })`,
+    ]);
+    if (source.utm_term) sourceRows.push(["Search term", source.utm_term]);
+    if (source.gclid) sourceRows.push(["Google click ID", source.gclid]);
+  }
+
   return [
     ["Name", fields.name],
     ["Phone", fields.phone || "—"],
@@ -224,11 +256,16 @@ function summaryRows(fields: EnquiryFields): Array<[string, string]> {
     ["Service", normaliseChoice(fields.service, enquiryChoiceOptions.service)],
     ["Timeline", normaliseChoice(fields.timeline, enquiryChoiceOptions.timeline)],
     ["Budget", normaliseChoice(fields.budget, enquiryChoiceOptions.budget)],
+    ...sourceRows,
   ];
 }
 
-function buildText(fields: EnquiryFields, photos: File[]): string {
-  const lines = summaryRows(fields).map(([label, value]) => `${label}: ${value}`);
+function buildText(
+  fields: EnquiryFields,
+  photos: File[],
+  source: EnquirySource,
+): string {
+  const lines = summaryRows(fields, source).map(([label, value]) => `${label}: ${value}`);
   lines.push("", "Project description:", fields.description || "(none given)");
   lines.push(
     "",
@@ -239,8 +276,12 @@ function buildText(fields: EnquiryFields, photos: File[]): string {
   return lines.join("\n");
 }
 
-function buildHtml(fields: EnquiryFields, photos: File[]): string {
-  const rows = summaryRows(fields)
+function buildHtml(
+  fields: EnquiryFields,
+  photos: File[],
+  source: EnquirySource,
+): string {
+  const rows = summaryRows(fields, source)
     .map(
       ([label, value]) => `
         <tr>
