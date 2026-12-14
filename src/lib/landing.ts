@@ -51,7 +51,13 @@ export type LandingPage = {
   formTitle: string;
   projectOptions: readonly string[];
   budgetOptions: readonly string[];
-  services: { title: string; body: string; image?: LandingImage }[];
+  /** A card shows one photo, or a before/after pair of the same job. */
+  services: {
+    title: string;
+    body: string;
+    image?: LandingImage;
+    beforeAfter?: { before: LandingImage; after: LandingImage };
+  }[];
   beforeAfter?: { before: LandingImage; after: LandingImage; caption: string };
   goodFit: string[];
   notFit: string[];
@@ -143,10 +149,10 @@ export const landingPages: LandingPage[] = [
         h1: "House rendering in {area}",
       },
     },
-    whatsappText: "Hi Adam, I'm looking at rendering for my house. Here's a photo:",
+    whatsappText: "Hi, I'm looking at rendering for my house. Here's a photo:",
     heroImage: {
-      src: "/images/services/silicone-render-full-house.jpg",
-      alt: "Semi-detached house re-rendered in pale green silicone render above the original red brick plinth",
+      src: "/images/landing/extension-house-after.jpg",
+      alt: "Semi-detached house and its two-storey side extension rendered in white, with dark grey windows",
     },
     formTitle: "Book a free rendering survey",
     projectOptions: [
@@ -165,41 +171,48 @@ export const landingPages: LandingPage[] = [
     ],
     services: [
       {
-        title: "New extensions and new builds",
+        title: "New extensions",
         body: "Silicone or monocouche on new blockwork, matched to the original house so the extension reads as one with it. Beads, bell casts and reveals set out cleanly.",
-        image: {
-          src: "/images/services/silicone-render-extension.jpg",
-          alt: "Single-storey extension in pale silicone render, showing the clean bell-cast detail at the base",
+        beforeAfter: {
+          before: {
+            src: "/images/landing/extension-before.jpg",
+            alt: "Single-storey rear extension in bare blockwork before rendering",
+          },
+          after: {
+            src: "/images/landing/extension-after.jpg",
+            alt: "The same extension rendered in white above a dark brick plinth",
+          },
         },
       },
       {
         title: "Front-of-house and whole-house re-render",
-        body: "Tired pebbledash, spar dash or cracked cement render taken off and replaced with a through-coloured system, in a colour you choose from physical samples.",
-        image: {
-          src: "/images/gallery/pebbledash-after.jpg",
-          alt: "Rear of a semi-detached house re-rendered in cream silicone render",
+        body: "Tired brick, pebbledash, spar dash or cracked cement render covered or replaced with a through-coloured system, in a colour you choose from physical samples.",
+        beforeAfter: {
+          before: {
+            src: "/images/landing/front-rerender-before.jpg",
+            alt: "Detached red brick house with bay windows before rendering",
+          },
+          after: {
+            src: "/images/landing/front-rerender-after.jpg",
+            alt: "The same house rendered in white, with the bays and windows picked out in dark grey",
+          },
         },
       },
       {
-        title: "Monocouche render",
-        body: "A one-coat, through-coloured render with a hand-scraped finish. Hard-wearing, and the system we often recommend for new builds and self-builds.",
-        image: {
-          src: "/images/services/monocouche-render-new-build.jpg",
-          alt: "New build in white monocouche render, showing the crisp arris at the corner of the gable",
+        title: "New builds and self-builds",
+        body: "Silicone or monocouche on new blockwork, worked around scaffold and the rest of the build programme. Crisp corners, reveals and junctions with cladding and glazing.",
+        beforeAfter: {
+          before: {
+            src: "/images/landing/new-build-before.jpg",
+            alt: "Contemporary new build under full scaffold before rendering",
+          },
+          after: {
+            src: "/images/landing/new-build-after.jpg",
+            alt: "The same new build finished in off-white render with dark grey cladding panels",
+          },
         },
       },
     ],
-    beforeAfter: {
-      before: {
-        src: "/images/projects/silicone-rerender-before.jpg",
-        alt: "Bungalow with tired pebbledash render being stripped back, scaffold in place",
-      },
-      after: {
-        src: "/images/projects/silicone-rerender-after.jpg",
-        alt: "The same bungalow finished in smooth cream silicone render",
-      },
-      caption: "Pebbledash stripped and re-rendered in silicone",
-    },
     goodFit: [
       "You own your home and want whole elevations or the whole house rendered",
       "You've built, or are building, an extension that needs to match the house",
@@ -285,10 +298,10 @@ export const landingPages: LandingPage[] = [
         project: "Retaining or feature wall",
       },
     },
-    whatsappText: "Hi Adam, I'm thinking about a new wall at my house. Here's a photo:",
+    whatsappText: "Hi, I'm thinking about a new wall at my house. Here's a photo:",
     heroImage: {
-      src: "/images/services/brickwork-boundary-wall.jpg",
-      alt: "Rebuilt brick boundary wall running the length of a driveway, with railings and gates at the end",
+      src: "/images/landing/boundary-walls-finished.jpg",
+      alt: "New stone-faced house enclosed by rendered boundary walls with stone copings",
     },
     formTitle: "Book a free wall survey",
     projectOptions: [
@@ -326,21 +339,21 @@ export const landingPages: LandingPage[] = [
         title: "Feature and retaining walls",
         body: "Curved, rendered and retaining walls that shape a garden, built to hold back the ground behind them, not just look the part.",
         image: {
-          src: "/images/gallery/rendered-boundary-walls.jpg",
-          alt: "Stone-faced new build with monocouche-rendered boundary walls and stone copings",
+          src: "/images/gallery/rendered-garden-wall.jpg",
+          alt: "Garden wall finished in smooth render, returning into a stone-clad pier beside a sandstone patio",
         },
       },
     ],
     beforeAfter: {
       before: {
-        src: "/images/projects/wall-rebuild-before.jpg",
-        alt: "Collapsed roadside brick wall behind hazard tape, rubble across the pavement",
+        src: "/images/landing/boundary-walls-before.jpg",
+        alt: "New blockwork boundary walls and piers around the garden of a stone-faced new build",
       },
       after: {
-        src: "/images/projects/wall-rebuild-after.jpg",
-        alt: "The same boundary rebuilt as a curved brick wall with a neat coping course",
+        src: "/images/landing/boundary-walls-rendered.jpg",
+        alt: "The same boundary walls and piers rendered, ready for copings",
       },
-      caption: "A collapsed boundary rebuilt as a curved brick wall",
+      caption: "Boundary walls and piers built in blockwork, then rendered to suit the house",
     },
     goodFit: [
       "You want a new entrance, boundary or garden wall built from the ground up",
@@ -418,7 +431,11 @@ export const landingPages: LandingPage[] = [
         project: "A new extension (dry lining and skim)",
       },
     },
-    whatsappText: "Hi Adam, I'm looking for a quote for plastering at my house. Here's a photo:",
+    whatsappText: "Hi, I'm looking for a quote for plastering at my house. Here's a photo:",
+    heroImage: {
+      src: "/images/landing/roof-lantern-plastered.jpg",
+      alt: "Vaulted extension ceiling plastered around a large roof lantern",
+    },
     formTitle: "Book a free plastering survey",
     projectOptions: [
       "Skim or replaster the whole house",
@@ -437,14 +454,32 @@ export const landingPages: LandingPage[] = [
       {
         title: "Whole-house skim",
         body: "Every wall and ceiling skimmed in one programme, room by room, so the house is back to normal as quickly as possible.",
+        image: {
+          src: "/images/landing/full-house-skim.jpg",
+          alt: "Large open-plan room freshly skimmed throughout, walls and ceiling",
+        },
       },
       {
         title: "Full replaster",
         body: "Old or blown plaster hacked off back to brick and replaced, for renovations where the existing walls can't be saved.",
+        image: {
+          src: "/images/landing/open-plan-skim.jpg",
+          alt: "Open-plan space with exposed beams and a roof lantern, plastered and drying out",
+        },
       },
       {
         title: "Extensions and new builds",
         body: "Dry lining or bonding and skim on new blockwork, coordinated with your builder so we're in as soon as first fix is done.",
+        beforeAfter: {
+          before: {
+            src: "/images/landing/extension-plaster-before.jpg",
+            alt: "Rear extension with boarded ceiling and bare blockwork walls before plastering",
+          },
+          after: {
+            src: "/images/landing/extension-plaster-after.jpg",
+            alt: "The same extension plastered throughout, with roof lanterns and bifold doors",
+          },
+        },
       },
     ],
     goodFit: [

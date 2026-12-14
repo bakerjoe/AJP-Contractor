@@ -85,7 +85,7 @@ export default async function LandingPageRoute({ params }: Props) {
               className={`${whatsappBtn} hidden px-5 py-[11px] text-[14.5px] nav:inline-flex`}
             >
               <MessageCircle className="size-[18px]" strokeWidth={1.75} aria-hidden />
-              WhatsApp Adam
+              WhatsApp us
             </a>
           </div>
         </div>
@@ -124,11 +124,11 @@ export default async function LandingPageRoute({ params }: Props) {
                   className={`${whatsappBtn} inline-flex px-[26px] py-[15px] text-[16px] max-sm:w-full`}
                 >
                   <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden />
-                  WhatsApp Adam a photo
+                  WhatsApp us a photo
                 </a>
               </div>
               <p className="text-[14px] leading-[1.6] text-on-navy-3">
-                Adam usually replies within minutes, 7 days a week.
+                We usually reply on WhatsApp within minutes, 7 days a week.
                 <br />
                 {page.priceLine}
               </p>
@@ -165,13 +165,31 @@ export default async function LandingPageRoute({ params }: Props) {
           <div className="grid grid-cols-1 gap-[26px] nav:grid-cols-3">
             {page.services.map((service) => (
               <article key={service.title} className="border border-line bg-white">
-                {service.image && (
-                  <Photo
-                    src={service.image.src}
-                    alt={service.image.alt}
-                    ratio="4 / 3"
-                    sizes="(min-width: 1224px) 366px, (min-width: 760px) 31vw, 100vw"
-                  />
+                {service.beforeAfter ? (
+                  <div className="grid grid-cols-2 gap-[2px] bg-line">
+                    {(["before", "after"] as const).map((when) => (
+                      <div key={when} className="relative">
+                        <Photo
+                          src={service.beforeAfter![when].src}
+                          alt={service.beforeAfter![when].alt}
+                          ratio="3 / 4"
+                          sizes="(min-width: 1224px) 183px, (min-width: 760px) 16vw, 50vw"
+                        />
+                        <span className="absolute top-2 left-2 bg-navy px-2 py-[2px] text-[12px] font-semibold capitalize text-white">
+                          {when}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  service.image && (
+                    <Photo
+                      src={service.image.src}
+                      alt={service.image.alt}
+                      ratio="3 / 2"
+                      sizes="(min-width: 1224px) 366px, (min-width: 760px) 31vw, 100vw"
+                    />
+                  )
                 )}
                 <div className="p-7">
                   <h3 className="mb-[10px] text-[21px] font-semibold text-navy">{service.title}</h3>
@@ -276,10 +294,10 @@ export default async function LandingPageRoute({ params }: Props) {
         <section className="bg-navy-gradient text-white">
           <div className="container-1200 py-14 text-center nav:py-[76px]">
             <h2 className="mx-auto mb-4 max-w-[640px] text-[28px] font-medium leading-[1.12] nav:text-[36px]">
-              Send Adam a photo of your house
+              Send us a photo of your house
             </h2>
             <p className="mx-auto mb-8 max-w-[560px] text-[16.5px] leading-[1.6] text-on-navy">
-              Tell him what you have in mind and he&rsquo;ll come back with honest
+              Tell us what you have in mind and we&rsquo;ll come back with honest
               advice, usually within minutes. Or book a free survey and get a
               written quote.
             </p>
@@ -291,7 +309,7 @@ export default async function LandingPageRoute({ params }: Props) {
                 className={`${whatsappBtn} inline-flex px-[26px] py-[15px] text-[16px]`}
               >
                 <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden />
-                WhatsApp Adam
+                WhatsApp us
               </a>
               <a
                 href="#quote"

@@ -98,7 +98,7 @@ export function LeadForm({
   function validate() {
     const next: EnquiryErrors & { project?: string } = validateEnquiry(fields);
     // Phone is the reply route here (there's no email box), so word it so.
-    if (next.phone) next.phone = "Please add a mobile number so Adam can reply.";
+    if (next.phone) next.phone = "Please add a mobile number so we can reply.";
     if (!project) next.project = "Please choose the closest option.";
     return next;
   }
@@ -156,11 +156,11 @@ export function LeadForm({
       <div className="flex min-h-[460px] flex-col items-center justify-center bg-white p-8 text-center text-body shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
         <CheckCircle2 className="mb-4 size-12 text-navy" strokeWidth={1.5} />
         <h2 className="mb-2 text-[26px] font-semibold text-navy">
-          Thanks, that&rsquo;s with Adam
+          Thanks, we&rsquo;ve got your enquiry
         </h2>
         <p className="mb-6 max-w-[340px] text-[15px] text-body-2">
-          He&rsquo;ll be in touch the same working day. Want an answer sooner?
-          Send him a photo of the house on WhatsApp.
+          We&rsquo;ll be in touch the same working day. Want an answer sooner?
+          Send us a photo of the house on WhatsApp.
         </p>
         <a
           href={whatsappHref}
@@ -277,7 +277,7 @@ export function LeadForm({
         >
           Something went wrong sending that. Please try again, or{" "}
           <a href={whatsappHref} className="font-semibold underline" target="_blank" rel="noopener noreferrer">
-            message Adam on WhatsApp
+            message us on WhatsApp
           </a>{" "}
           or{" "}
           <a href={site.emailHref} className="font-semibold underline">
