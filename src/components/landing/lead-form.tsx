@@ -174,8 +174,8 @@ export function LeadForm({
           Thanks, we&rsquo;ve got your enquiry
         </h2>
         <p className="mb-6 max-w-[340px] text-[15px] text-body-2">
-          We&rsquo;ll be in touch the same working day. Want an answer sooner?
-          Send us a photo of the house on WhatsApp.
+          We&rsquo;ll be in touch soon. In the meantime, you can send us a
+          photo of the house on WhatsApp.
         </p>
         <a
           href={whatsappHref}

@@ -133,8 +133,6 @@ export default async function LandingPageRoute({ params }: Props) {
                 </a>
               </div>
               <p className="mb-7 text-[14px] leading-[1.6] text-on-navy-3">
-                We usually reply on WhatsApp within minutes, 7 days a week.
-                <br />
                 {page.priceLine}
               </p>
 
@@ -317,7 +315,7 @@ export default async function LandingPageRoute({ params }: Props) {
             </h2>
             <p className="mx-auto mb-8 max-w-[560px] text-[16.5px] leading-[1.6] text-on-navy">
               Tell us what you have in mind and we&rsquo;ll come back with honest
-              advice, usually within minutes. Or book a free survey and get a
+              advice. Or book a free survey and get a
               written quote.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
