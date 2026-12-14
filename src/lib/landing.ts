@@ -50,6 +50,8 @@ export type LandingPage = {
   /** First line of the WhatsApp message, pre-filled for the visitor. */
   whatsappText: string;
   heroImage?: LandingImage;
+  /** Shown in place of `heroImage`, straight under the headline. */
+  heroBeforeAfter?: { before: LandingImage; after: LandingImage };
   formTitle: string;
   projectOptions: readonly string[];
   budgetOptions: readonly string[];
@@ -162,9 +164,15 @@ export const landingPages: LandingPage[] = [
       },
     },
     whatsappText: "Hi, I'm looking at rendering for my house. Here's a photo:",
-    heroImage: {
-      src: "/images/landing/extension-house-after.jpg",
-      alt: "Semi-detached house and its two-storey side extension rendered in white, with dark grey windows",
+    heroBeforeAfter: {
+      before: {
+        src: "/images/landing/new-build-before.jpg",
+        alt: "Large contemporary house under full scaffold, its blockwork not yet rendered",
+      },
+      after: {
+        src: "/images/landing/new-build-after.jpg",
+        alt: "The same house finished in off-white render with dark grey cladding and a stone chimney",
+      },
     },
     formTitle: "Book a free rendering survey",
     projectOptions: [
@@ -213,15 +221,9 @@ export const landingPages: LandingPage[] = [
       {
         title: "New builds and self-builds",
         body: "Silicone or monocouche on new blockwork, worked around scaffold and the rest of the build programme. Crisp corners, reveals and junctions with cladding and glazing.",
-        beforeAfter: {
-          before: {
-            src: "/images/landing/new-build-before.jpg",
-            alt: "Contemporary new build under full scaffold before rendering",
-          },
-          after: {
-            src: "/images/landing/new-build-after.jpg",
-            alt: "The same new build finished in off-white render with dark grey cladding panels",
-          },
+        image: {
+          src: "/images/landing/new-build-scaffold.jpg",
+          alt: "Contemporary new build under scaffold, ready for render, seen across the garden",
         },
       },
     ],
