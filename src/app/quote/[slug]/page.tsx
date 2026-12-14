@@ -99,15 +99,50 @@ export default async function LandingPageRoute({ params }: Props) {
               <Suspense fallback={<Heading eyebrow={page.eyebrow} h1={page.h1} />}>
                 <MessageMatch eyebrow={page.eyebrow} h1={page.h1} variants={page.variants} />
               </Suspense>
+              {/* Rating straight under the promise: on a phone this is the
+                  only proof that fits on the first screen. */}
+              <p className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-on-navy">
+                <Stars className="text-[16px]" />
+                <span>
+                  <strong className="font-semibold text-white">
+                    {reviewStats.checkatradeScore}/{reviewStats.checkatradeOutOf}
+                  </strong>{" "}
+                  from {reviewStats.checkatradeCount} verified Checkatrade reviews
+                </span>
+              </p>
               <p className="mb-6 max-w-[600px] text-[17.5px] leading-[1.6] text-on-navy">
                 {page.intro}
               </p>
 
-              <ul className="mb-7 flex flex-col gap-[10px] text-[15.5px] text-on-navy">
+              <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${whatsappBtn} inline-flex px-[26px] py-[15px] text-[16px]`}
+                >
+                  <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden />
+                  WhatsApp us a photo
+                </a>
+                {/* On a phone the form is a long scroll away. */}
+                <a
+                  href="#quote"
+                  className="inline-flex items-center justify-center border border-white/35 px-[26px] py-[15px] text-[16px] font-semibold text-white hover:bg-white/10 nav:hidden"
+                >
+                  Book a free survey
+                </a>
+              </div>
+              <p className="mb-7 text-[14px] leading-[1.6] text-on-navy-3">
+                We usually reply on WhatsApp within minutes, 7 days a week.
+                <br />
+                {page.priceLine}
+              </p>
+
+              <ul className="flex flex-col gap-[10px] text-[15.5px] text-on-navy">
                 {[
-                  `Rated ${reviewStats.checkatradeScore}/${reviewStats.checkatradeOutOf} from ${reviewStats.checkatradeCount} verified Checkatrade reviews`,
                   "Free site survey and a written, itemised quote",
                   "Our own team, not a general builder or subcontractors",
+                  "Homeowners across Cheshire and South Manchester",
                 ].map((item) => (
                   <li key={item} className="flex gap-3">
                     <Check className="mt-[3px] size-[18px] shrink-0 text-steel-light" strokeWidth={2.25} aria-hidden />
@@ -116,30 +151,13 @@ export default async function LandingPageRoute({ params }: Props) {
                 ))}
               </ul>
 
-              <div className="mb-4 flex flex-wrap gap-3">
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${whatsappBtn} inline-flex px-[26px] py-[15px] text-[16px] max-sm:w-full`}
-                >
-                  <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden />
-                  WhatsApp us a photo
-                </a>
-              </div>
-              <p className="text-[14px] leading-[1.6] text-on-navy-3">
-                We usually reply on WhatsApp within minutes, 7 days a week.
-                <br />
-                {page.priceLine}
-              </p>
-
               {page.heroImage && (
                 <Photo
                   src={page.heroImage.src}
                   alt={page.heroImage.alt}
                   ratio="16 / 9"
                   sizes="(min-width: 1224px) 590px, (min-width: 760px) 50vw, 100vw"
-                  className="mt-9 hidden border border-white/15 nav:block"
+                  className="mt-9 border border-white/15"
                 />
               )}
             </div>
@@ -223,28 +241,6 @@ export default async function LandingPageRoute({ params }: Props) {
           )}
         </Section>
 
-        {/* Qualifying section: says plainly who this isn't for. */}
-        <Section tone="surface">
-          <SectionHeading
-            eyebrow="Is AJP right for you?"
-            title="We're upfront about what we do"
-            intro="We take on a limited number of projects each month so each one gets our full attention. That means being clear about the work we don't do."
-          />
-          <div className="grid grid-cols-1 gap-[26px] nav:grid-cols-2">
-            <FitList title="We're a good fit if" items={page.goodFit} good />
-            <FitList title="We're not the right fit for" items={page.notFit} />
-          </div>
-        </Section>
-
-        <Section>
-          <SectionHeading
-            eyebrow="How it works"
-            title="From first visit to finished job"
-            intro="The same four stages every time, so you always know what happens next."
-          />
-          <ProcessSteps steps={page.process} />
-        </Section>
-
         <Section tone="surface">
           <SectionHeading eyebrow="Verified reviews" title="What homeowners say" className="mb-8" />
           <div className="mb-10 flex flex-wrap items-center gap-5">
@@ -269,6 +265,29 @@ export default async function LandingPageRoute({ params }: Props) {
             </div>
           )}
         </Section>
+
+        {/* Qualifying section: says plainly who this isn't for. */}
+        <Section>
+          <SectionHeading
+            eyebrow="Is AJP right for you?"
+            title="We're upfront about what we do"
+            intro="We take on a limited number of projects each month so each one gets our full attention. That means being clear about the work we don't do."
+          />
+          <div className="grid grid-cols-1 gap-[26px] nav:grid-cols-2">
+            <FitList title="We're a good fit if" items={page.goodFit} good />
+            <FitList title="We're not the right fit for" items={page.notFit} />
+          </div>
+        </Section>
+
+        <Section tone="surface">
+          <SectionHeading
+            eyebrow="How it works"
+            title="From first visit to finished job"
+            intro="The same four stages every time, so you always know what happens next."
+          />
+          <ProcessSteps steps={page.process} />
+        </Section>
+
 
         <Section>
           <SectionHeading

@@ -15,6 +15,7 @@ import {
   validateEnquiry,
 } from "@/lib/enquiry";
 import { site } from "@/lib/site";
+import { leadFitIssues, leadFitLabels } from "@/lib/landing";
 
 /**
  * Enquiry endpoint — validates the submission, then emails it to AJP via Resend
@@ -228,7 +229,9 @@ function buildSubject(fields: EnquiryFields, source: EnquirySource): string {
   const service = normaliseChoice(fields.service, enquiryChoiceOptions.service);
   // Paid enquiries are flagged in the subject so they stand out in the inbox.
   const tag = source.campaign ? "[Google Ads] " : "";
-  return `${tag}New enquiry — ${fields.name}, ${fields.postcode} (${service})`;
+  // …and ones outside the brief say so, so they can wait behind the rest.
+  const fit = source.landing_page && leadFitIssues(fields).length ? " [check fit]" : "";
+  return `${tag}New enquiry — ${fields.name}, ${fields.postcode} (${service})${fit}`;
 }
 
 /** Rows shown in the email, in the order they're most useful when calling back. */
@@ -244,6 +247,10 @@ function summaryRows(
         source.variant ? `, ${source.variant}` : ""
       })`,
     ]);
+    const issues = leadFitIssues(fields);
+    if (issues.length) {
+      sourceRows.push(["Check fit", issues.map((issue) => leadFitLabels[issue]).join("; ")]);
+    }
     if (source.utm_term) sourceRows.push(["Search term", source.utm_term]);
     if (source.gclid) sourceRows.push(["Google click ID", source.gclid]);
   }

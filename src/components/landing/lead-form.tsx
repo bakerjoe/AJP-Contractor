@@ -2,7 +2,8 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
-import { site } from "@/lib/site";
+import { site, timelineOptions } from "@/lib/site";
+import { leadFitIssues } from "@/lib/landing";
 import {
   HONEYPOT_FIELD,
   SOURCE_FIELDS,
@@ -22,9 +23,16 @@ const control =
 /**
  * The short form for the ads landing pages.
  *
- * Five questions rather than the site's ten: name, mobile, postcode, project
- * and budget, plus an optional note. Photos are left to WhatsApp, which is the
- * faster route for a visitor standing outside the house with a phone anyway.
+ * Six short questions rather than the site's ten: name, mobile, postcode,
+ * project, budget and timing, plus an optional note. Budget and timing are the
+ * two that let Adam sort a £15k job for this spring from a price check, so
+ * they stay even though every field costs a few submissions. Photos are left
+ * to WhatsApp, which is the faster route for a visitor standing outside the
+ * house with a phone anyway.
+ *
+ * Out-of-area postcodes and the "Under £…" budget get a gentle note under the
+ * field rather than an error: it puts off most of the enquiries Adam doesn't
+ * want without turning away anyone who still wants to ask.
  *
  * It posts to the same `/api/enquiry` endpoint as the site forms, so delivery,
  * spam protection and rate limiting are shared. On top, it sends where the
@@ -59,7 +67,7 @@ export function LeadForm({
     budget: "",
     description: "",
   });
-  const [errors, setErrors] = useState<EnquiryErrors & { project?: string }>({});
+  const [errors, setErrors] = useState<EnquiryErrors & { project?: string; timeline?: string }>({});
   const [status, setStatus] = useState<Status>("idle");
   const honeypotRef = useRef<HTMLInputElement>(null);
   const startedRef = useRef(false);
@@ -73,6 +81,7 @@ export function LeadForm({
   // An ad group for extensions pre-selects "extension", and so on, until the
   // visitor picks something themselves.
   const project = fields.service || variantProjects[variant] || "";
+  const fitIssues = leadFitIssues(fields);
 
   /** Where the visitor came from, sent alongside the enquiry. */
   function sourceFields(): Record<string, string> {
@@ -96,10 +105,11 @@ export function LeadForm({
   }
 
   function validate() {
-    const next: EnquiryErrors & { project?: string } = validateEnquiry(fields);
+    const next: EnquiryErrors & { project?: string; timeline?: string } = validateEnquiry(fields);
     // Phone is the reply route here (there's no email box), so word it so.
     if (next.phone) next.phone = "Please add a mobile number so we can reply.";
     if (!project) next.project = "Please choose the closest option.";
+    if (!fields.timeline) next.timeline = "Please choose roughly when.";
     return next;
   }
 
@@ -131,13 +141,18 @@ export function LeadForm({
       httpStatus = res.status;
       if (!res.ok) throw new Error("Request failed");
 
-      // The conversion. Import `generate_lead` from GA4 into Google Ads (or
-      // add an Ads conversion tag here) — no personal data goes with it.
-      track(analyticsEvents.generateLead, {
+      // The conversion. `generate_lead` is imported from GA4 into Google Ads,
+      // so it's only sent for an enquiry that fits the brief: counting
+      // out-of-area or small-budget enquiries would teach bidding to find more
+      // of them. Those are recorded as `enquiry_low_fit` instead, so they're
+      // still visible in GA4. No personal data goes with either.
+      track(fitIssues.length ? analyticsEvents.enquiryLowFit : analyticsEvents.generateLead, {
         form_location: "landing-page",
         campaign,
         service: project,
         budget: fields.budget,
+        timeline: fields.timeline,
+        ...(fitIssues.length ? { fit_issues: fitIssues.join(",") } : {}),
       });
       setStatus("success");
     } catch {
@@ -184,7 +199,7 @@ export function LeadForm({
     >
       <h2 className="mb-1 text-[25px] font-semibold leading-[1.15] text-navy">{title}</h2>
       <p className="mb-5 text-[14px] text-body-2">
-        Five quick questions. Free and no obligation.
+        Six quick questions. Free and no obligation.
       </p>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -217,15 +232,23 @@ export function LeadForm({
             value={fields.postcode}
             onChange={(e) => set("postcode", e.target.value)}
             aria-invalid={!!errors.postcode}
+            aria-describedby={fitIssues.includes("outside-area") ? "lp-postcode-hint" : undefined}
             autoComplete="postal-code"
           />
+          {fitIssues.includes("outside-area") && (
+            <Hint id="lp-postcode-hint">
+              We work across Cheshire and South Manchester, as far west as
+              Chester, so we may not cover this postcode.
+            </Hint>
+          )}
         </Field>
-        <Field id="lp-budget" label="Rough budget" error={errors.budget}>
+        <Field id="lp-timeline" label="When would you like it done?" error={errors.timeline}>
           <Select
-            id="lp-budget"
-            value={fields.budget}
-            onChange={(v) => set("budget", v)}
-            options={budgetOptions}
+            id="lp-timeline"
+            value={fields.timeline}
+            onChange={(v) => set("timeline", v)}
+            options={timelineOptions}
+            invalid={!!errors.timeline}
           />
         </Field>
         <div className="sm:col-span-2">
@@ -240,6 +263,23 @@ export function LeadForm({
           </Field>
         </div>
         <div className="sm:col-span-2">
+          <Field id="lp-budget" label="Rough budget" error={errors.budget}>
+            <Select
+              id="lp-budget"
+              value={fields.budget}
+              onChange={(v) => set("budget", v)}
+              options={budgetOptions}
+              describedBy={fitIssues.includes("small-budget") ? "lp-budget-hint" : undefined}
+            />
+            {fitIssues.includes("small-budget") && (
+              <Hint id="lp-budget-hint">
+                Most of our projects are bigger than this, so we may not be the
+                best fit. You&rsquo;re still welcome to ask.
+              </Hint>
+            )}
+          </Field>
+        </div>
+        <div className="sm:col-span-2">
           <Field
             id="lp-note"
             label="Anything we should know? (optional)"
@@ -251,7 +291,7 @@ export function LeadForm({
               className={cn(control, "h-auto resize-y py-[10px]")}
               value={fields.description}
               onChange={(e) => set("description", e.target.value)}
-              placeholder="Size of the house, finish you like, timescale…"
+              placeholder="Size of the house, the finish you like, access…"
             />
           </Field>
         </div>
@@ -327,6 +367,15 @@ function Field({
   );
 }
 
+/** A note, not an error: the enquiry can still be sent. */
+function Hint({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} className="mt-[6px] border-l-2 border-[#c98a14] bg-[#fdf6e7] px-[10px] py-[6px] text-[12.5px] leading-[1.45] text-[#6b4a07]">
+      {children}
+    </p>
+  );
+}
+
 /** Native select: the phone's own picker beats a custom dropdown on mobile. */
 function Select({
   id,
@@ -334,12 +383,14 @@ function Select({
   onChange,
   options,
   invalid,
+  describedBy,
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
   options: readonly string[];
   invalid?: boolean;
+  describedBy?: string;
 }) {
   return (
     <select
@@ -352,6 +403,7 @@ function Select({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-invalid={invalid}
+      aria-describedby={describedBy}
     >
       <option value="">Choose…</option>
       {options.map((option) => (

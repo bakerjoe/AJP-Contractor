@@ -56,6 +56,12 @@ export type ContactMethod = "phone" | "email" | "whatsapp";
 export const analyticsEvents = {
   /** Enquiry accepted by the API — i.e. a lead that genuinely arrived. */
   generateLead: "generate_lead",
+  /**
+   * An ads landing-page enquiry that arrived but falls outside the brief
+   * (postcode outside the target area, or the "Under £…" budget). Sent in
+   * place of `generate_lead` so it isn't counted as an Ads conversion.
+   */
+  enquiryLowFit: "enquiry_low_fit",
   /** First real interaction with the enquiry form, for a drop-off rate. */
   enquiryStart: "enquiry_start",
   /** A submission that failed, split by whose fault it was. */

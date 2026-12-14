@@ -123,7 +123,7 @@ export const landingPages: LandingPage[] = [
     eyebrow: "Silicone & monocouche render",
     h1: "Silicone render for new extensions and whole-house re-renders",
     intro:
-      "A specialist rendering team, not a general builder. We survey your home, specify the right system in writing, and finish one elevation at a time so there are no joins mid-wall.",
+      "A specialist rendering team, not a general builder. We survey your home, put the right system in writing, and finish each wall in one go so there are no joins.",
     priceLine: "Most of our rendering projects start from £3,500.",
     variants: {
       silicone: {
@@ -139,6 +139,16 @@ export const landingPages: LandingPage[] = [
         eyebrow: "Whole-house & front-of-house re-render",
         h1: "Re-render your house in {area}",
         project: "Re-render the whole house",
+      },
+      front: {
+        eyebrow: "Front-of-house re-render",
+        h1: "Re-render the front of your house in {area}",
+        project: "Re-render the front of the house",
+      },
+      pebbledash: {
+        eyebrow: "Pebbledash removal & re-render",
+        h1: "Pebbledash removal and re-rendering in {area}",
+        project: "Remove pebbledash and re-render",
       },
       monocouche: {
         eyebrow: "One-coat, through-coloured render",
@@ -172,7 +182,7 @@ export const landingPages: LandingPage[] = [
     services: [
       {
         title: "New extensions",
-        body: "Silicone or monocouche on new blockwork, matched to the original house so the extension reads as one with it. Beads, bell casts and reveals set out cleanly.",
+        body: "Silicone or monocouche on new blockwork, matched to the original house so the extension reads as one with it. Clean, sharp edges round every window and door.",
         beforeAfter: {
           before: {
             src: "/images/landing/extension-before.jpg",
@@ -279,7 +289,7 @@ export const landingPages: LandingPage[] = [
     eyebrow: "Garden, boundary & entrance walls",
     h1: "Brick entrance walls, pillars and boundary walls, built to last",
     intro:
-      "Walls that set off the front of your home: proper foundations, matched bricks, crisp copings and gate pillars built square and true. Designed with you, built by our own bricklayers.",
+      "Walls that set off the front of your home, built on proper foundations with bricks matched to the house. Designed with you and built by our own bricklayers.",
     priceLine: "A typical wall project for us is around £14,000.",
     variants: {
       entrance: {
@@ -296,6 +306,10 @@ export const landingPages: LandingPage[] = [
         eyebrow: "Feature & retaining walls",
         h1: "Retaining and feature walls in {area}",
         project: "Retaining or feature wall",
+      },
+      town: {
+        eyebrow: "Garden, boundary & entrance walls",
+        h1: "Brick walls and gate pillars in {area}",
       },
     },
     whatsappText: "Hi, I'm thinking about a new wall at my house. Here's a photo:",
@@ -417,7 +431,7 @@ export const landingPages: LandingPage[] = [
     eyebrow: "Whole-house plastering & skimming",
     h1: "Full-house skims and replastering, done in one clean run",
     intro:
-      "For renovations, new extensions and whole floors at a time. Our own plasterers, a programme agreed up front, dust kept under control, and walls ready for decorating.",
+      "For renovations, new extensions and whole floors. Our own plasterers, a plan agreed up front, dust kept down, and walls left ready to decorate.",
     priceLine: "A typical plastering project for us is around £4,500.",
     variants: {
       fullhouse: {
@@ -429,6 +443,20 @@ export const landingPages: LandingPage[] = [
         eyebrow: "Extension plastering",
         h1: "Plastering for new extensions in {area}",
         project: "A new extension (dry lining and skim)",
+      },
+      rooms: {
+        eyebrow: "Whole floors & several rooms",
+        h1: "Plastering whole floors and several rooms in {area}",
+        project: "Several rooms or a whole floor",
+      },
+      replaster: {
+        eyebrow: "Full house replaster",
+        h1: "House replastering in {area}",
+        project: "Skim or replaster the whole house",
+      },
+      town: {
+        eyebrow: "Whole-house plastering & skimming",
+        h1: "Plastering and skimming in {area}",
       },
     },
     whatsappText: "Hi, I'm looking for a quote for plastering at my house. Here's a photo:",
@@ -556,4 +584,49 @@ export function landingReviews(tag: ReviewTag, count = 3) {
   return reviewsByTag(tag)
     .filter((review) => !review.postcode || TARGET_POSTCODE.test(review.postcode))
     .slice(0, count);
+}
+
+/**
+ * Soft lead qualification for the ads pages.
+ *
+ * Nobody is blocked: an enquiry outside the brief still reaches Adam. But the
+ * form shows a gentle note while it's being filled in, the email is flagged,
+ * and the Google Ads conversion (`generate_lead`) is only sent for enquiries
+ * that fit, so automated bidding learns to find more of the right ones rather
+ * than more of any.
+ */
+export type LeadFitIssue = "outside-area" | "small-budget";
+
+export const leadFitLabels: Record<LeadFitIssue, string> = {
+  "outside-area": "Postcode outside the area the ads target",
+  "small-budget": "Budget below our usual project size",
+};
+
+/**
+ * Outward codes for Cheshire, South Manchester and Chester. Wide on purpose
+ * (all of SK, WA, CW and M) so a genuine local enquiry is never told it's out
+ * of area; it's Wirral (CH41+), Wales (LL, CH5–CH8), Liverpool and beyond that
+ * get the note.
+ */
+const IN_AREA_OUTWARD = /^(?:(?:SK|WA|CW|M)\d{1,2}[A-Z]?|CH[1-4])$/;
+
+/** "sk9 5ab" → "SK9"; a bare outward code works too. Null if it isn't one. */
+export function outwardCode(postcode: string): string | null {
+  const compact = postcode.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const match = compact.match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})?$/);
+  return match ? match[1] : null;
+}
+
+export function leadFitIssues({
+  postcode,
+  budget,
+}: {
+  postcode: string;
+  budget: string;
+}): LeadFitIssue[] {
+  const issues: LeadFitIssue[] = [];
+  const outward = outwardCode(postcode);
+  if (outward && !IN_AREA_OUTWARD.test(outward)) issues.push("outside-area");
+  if (budget.trim().toLowerCase().startsWith("under ")) issues.push("small-budget");
+  return issues;
 }
