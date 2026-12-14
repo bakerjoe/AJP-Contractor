@@ -102,7 +102,7 @@ const sections: PolicySection[] = [
       },
       {
         kind: "p",
-        text: "If — and only if — you accept analytics cookies, we also collect information about how the site is used. See section 5.",
+        text: "If — and only if — you accept cookies, we also collect information about how the site is used and whether you arrived from one of our ads. See section 5.",
       },
     ],
   },
@@ -153,15 +153,15 @@ const sections: PolicySection[] = [
   },
   {
     id: "cookies",
-    heading: "5. Cookies and analytics",
+    heading: "5. Cookies, analytics and ad measurement",
     blocks: [
       {
         kind: "p",
-        text: "No cookies are set when you first arrive on this website. We use Google Analytics to understand how people find and use the site, but until you choose “Accept” on the cookie banner it runs in a restricted mode that sets no cookies and stores nothing on your device.",
+        text: "No cookies are set when you first arrive on this website. We use Google Analytics to understand how people find and use the site, and Google Ads to advertise it. Until you choose “Accept” on the cookie banner, Google’s tag runs in a restricted mode that sets no cookies and stores nothing on your device.",
       },
       {
         kind: "p",
-        text: "If you accept, Google Analytics sets the following cookies:",
+        text: "If you accept, Google may set the following cookies. The analytics cookies count visits; the Google Ads cookies record whether you arrived from one of our ads, so we can tell which ads lead to enquiries:",
       },
       {
         kind: "table",
@@ -177,11 +177,21 @@ const sections: PolicySection[] = [
             "Keeps track of the current visit",
             "2 years",
           ],
+          [
+            "_gcl_au",
+            "Google Ads: links a visit to the ad click that started it, so an enquiry can be credited to that ad",
+            "3 months",
+          ],
+          [
+            "_gcl_aw",
+            "Google Ads: stores the ad click ID when you arrive from one of our ads",
+            "3 months",
+          ],
         ],
       },
       {
         kind: "p",
-        text: "Whichever you choose, we keep a record of that choice in your browser’s local storage under the name “ajp-cookie-consent”. It is not a cookie, it is never sent to our server, and it exists only so that we do not ask you again on every page.",
+        text: "Whichever you choose, we keep a record of that choice in your browser’s local storage under the name “ajp-cookie-consent-v2”. It is not a cookie, it is never sent to our server, and it exists only so that we do not ask you again on every page.",
       },
       {
         kind: "p",
@@ -189,7 +199,11 @@ const sections: PolicySection[] = [
       },
       {
         kind: "p",
-        text: "We do not use advertising or marketing cookies, we do not allow analytics data to be used for ad personalisation, and we do not track you across other websites.",
+        text: "We use the Google Ads cookies only to measure our own ads. We do not use them, or our analytics data, for remarketing or personalised advertising, and we do not track you across other websites.",
+      },
+      {
+        kind: "p",
+        text: "If you arrive from one of our Google ads, the web address includes a click reference from Google. If you then send an enquiry, we keep that reference with it so we can later tell Google which ads led to work. This happens whether or not you accept cookies, because it is part of the enquiry you choose to send.",
       },
     ],
   },
@@ -206,7 +220,7 @@ const sections: PolicySection[] = [
         items: [
           `Website hosting — ${legalEntity.hostingProvider}, who host this website and keep short-lived server logs.`,
           "Email delivery — Resend, who deliver enquiry form submissions to our inbox. The contents of your enquiry, including any photographs, pass through their service.",
-          "Website analytics — Google Ireland Limited, who provide Google Analytics, and only where you have accepted analytics cookies.",
+          "Website analytics and ad measurement — Google Ireland Limited, who provide Google Analytics and Google Ads, and only where you have accepted cookies.",
         ],
       },
       {
@@ -270,7 +284,7 @@ const sections: PolicySection[] = [
           "Ask us to restrict how we use it while a concern is looked into.",
           "Object to us using your information where we rely on legitimate interests.",
           "Ask us to transfer your information to you or another provider in a portable format.",
-          "Withdraw your consent to analytics cookies at any time, using the “Cookie preferences” link at the bottom of any page.",
+          "Withdraw your consent to cookies at any time, using the “Cookie preferences” link at the bottom of any page.",
         ],
       },
       {

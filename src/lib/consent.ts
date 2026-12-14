@@ -17,7 +17,13 @@
  * server snapshot is simply "don't prompt", and the client re-reads on mount.
  */
 
-export const CONSENT_STORAGE_KEY = "ajp-cookie-consent";
+/**
+ * Versioned: v1 ("ajp-cookie-consent") only ever covered analytics. Accepting
+ * now also covers Google Ads conversion measurement, so everyone who answered
+ * the old question is asked again rather than having their old "yes" stretched
+ * to cover something they weren't asked about.
+ */
+export const CONSENT_STORAGE_KEY = "ajp-cookie-consent-v2";
 
 /** Dispatched on `window` by the footer control to reopen the banner. */
 export const CONSENT_REOPEN_EVENT = "ajp:cookie-preferences";
@@ -60,6 +66,20 @@ export function getConsentPromptServerSnapshot(): boolean {
   return false;
 }
 
+/**
+ * What one "Accept" grants: analytics, plus Google Ads *measurement* (did an ad
+ * click become an enquiry). `ad_personalization` is never granted — no
+ * remarketing or personalised ads — which is what the privacy policy promises.
+ */
+export function consentSignals(choice: ConsentChoice) {
+  return {
+    analytics_storage: choice,
+    ad_storage: choice,
+    ad_user_data: choice,
+    ad_personalization: "denied" as const,
+  };
+}
+
 /** Records the choice and tells Google about it in the same breath. */
 export function writeConsent(choice: ConsentChoice): void {
   try {
@@ -70,7 +90,7 @@ export function writeConsent(choice: ConsentChoice): void {
   }
 
   cached = choice;
-  window.gtag?.("consent", "update", { analytics_storage: choice });
+  window.gtag?.("consent", "update", consentSignals(choice));
   for (const listener of listeners) listener();
 }
 

@@ -62,15 +62,18 @@ export function CookieBanner() {
       aria-label="Cookie consent"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-navy-deep text-white shadow-[0_-10px_36px_rgba(16,24,40,0.28)] animate-in slide-in-from-bottom-8 duration-300"
     >
-      <div className="container-1200 flex flex-col gap-[18px] py-[20px] nav:flex-row nav:items-center nav:justify-between nav:gap-8">
+      {/* Tighter on phones, where a tall bar hides most of the first screen
+          (and, on the ads pages, the sticky WhatsApp bar). */}
+      <div className="container-1200 flex flex-col gap-3 py-[14px] nav:flex-row nav:items-center nav:justify-between nav:gap-8 nav:py-[20px]">
         <div className="max-w-[720px]">
-          <p className="font-heading text-[17px] leading-[1.4] text-white">
+          <p className="font-heading text-[16px] leading-[1.4] text-white nav:text-[17px]">
             Cookies on this site
           </p>
-          <p className="mt-[6px] text-[14px] leading-[1.7] text-on-navy">
-            We&rsquo;d like to set Google Analytics cookies to see how visitors
-            find and use the site, so we can improve it. They are only set if
-            you accept &mdash; decline and nothing is stored on your device.{" "}
+          <p className="mt-[4px] text-[13px] leading-[1.5] text-on-navy nav:mt-[6px] nav:text-[14px] nav:leading-[1.7]">
+            We&rsquo;d like to set Google cookies to see how visitors find and
+            use the site, and whether our Google ads lead to enquiries. We
+            don&rsquo;t use them for personalised ads. They are only set if you
+            accept &mdash; decline and nothing is stored on your device.{" "}
             <Link
               href="/privacy#cookies"
               className="text-white underline underline-offset-2 hover:text-on-navy"
@@ -83,7 +86,7 @@ export function CookieBanner() {
 
         {/* shrink-0 so the two buttons stay side by side rather than being
             squeezed by the copy on mid-size screens. */}
-        <div className="flex shrink-0 gap-3">
+        <div className="grid shrink-0 grid-cols-2 gap-3 nav:flex">
           <button
             type="button"
             onClick={() => choose("denied")}

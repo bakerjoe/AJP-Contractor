@@ -16,19 +16,29 @@ export function Photo({
   ratio = "16 / 11",
   sizes,
   className,
+  eager,
 }: {
   src: string;
   alt: string;
   ratio?: string;
   sizes: string;
   className?: string;
+  /** Above-the-fold hero shots: fetched straight away, at high priority. */
+  eager?: boolean;
 }) {
   return (
     <div
       className={cn("relative overflow-hidden", className)}
       style={{ aspectRatio: ratio }}
     >
-      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        className="object-cover"
+        {...(eager ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
+      />
     </div>
   );
 }

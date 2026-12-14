@@ -10,6 +10,7 @@
  */
 
 import { budgetOptions, serviceOptions, timelineOptions } from "@/lib/site";
+import { landingBudgetOptions, landingProjectOptions } from "@/lib/landing";
 
 /**
  * How many photos a visitor may attach.
@@ -125,11 +126,37 @@ export function normaliseChoice(
   return match ?? (value.trim() ? `${value.trim()} (not a listed option)` : "—");
 }
 
+/**
+ * The ads landing pages ask the same two questions with their own wording
+ * (project type and budget bands sized to each campaign), so their options are
+ * accepted here too rather than being flagged as "not a listed option".
+ */
 export const enquiryChoiceOptions = {
-  service: serviceOptions,
+  service: [...serviceOptions, ...landingProjectOptions],
   timeline: timelineOptions,
-  budget: budgetOptions,
+  budget: [...budgetOptions, ...landingBudgetOptions],
 } as const;
+
+/**
+ * Where an enquiry came from. Sent only by the ads landing pages, so Adam can
+ * see at a glance which enquiries were paid for, and so the `gclid` is on
+ * record for importing offline conversions (won jobs) into Google Ads later.
+ */
+export const SOURCE_FIELDS = [
+  "landing_page",
+  "campaign",
+  "variant",
+  "gclid",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+] as const;
+
+export type EnquirySource = Partial<Record<(typeof SOURCE_FIELDS)[number], string>>;
+
+/** Tracking values are machine-generated and short; anything longer is junk. */
+export const MAX_SOURCE_LENGTH = 200;
 
 /** Human-readable file size for UI copy and the email body. */
 export function formatBytes(bytes: number): string {

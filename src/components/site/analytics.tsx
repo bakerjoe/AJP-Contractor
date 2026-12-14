@@ -45,14 +45,16 @@ export function Analytics() {
           var stored = null;
           try { stored = window.localStorage.getItem('${CONSENT_STORAGE_KEY}'); } catch (e) {}
 
+          var choice = stored === 'granted' ? 'granted' : 'denied';
+          // Mirrors consentSignals() in lib/consent.ts.
           gtag('consent', 'default', {
-            ad_storage: 'denied',
-            ad_user_data: 'denied',
+            ad_storage: choice,
+            ad_user_data: choice,
             ad_personalization: 'denied',
             personalization_storage: 'denied',
             functionality_storage: 'denied',
             security_storage: 'granted',
-            analytics_storage: stored === 'granted' ? 'granted' : 'denied'
+            analytics_storage: choice
           });
 
           gtag('js', new Date());
