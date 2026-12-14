@@ -25,7 +25,7 @@ const control =
  *
  * Six short questions rather than the site's ten: name, mobile, postcode,
  * project, budget and timing, plus an optional note. Budget and timing are the
- * two that let Adam sort a £15k job for this spring from a price check, so
+ * two that let Adam sort a big job for this spring from a price check, so
  * they stay even though every field costs a few submissions. Photos are left
  * to WhatsApp, which is the faster route for a visitor standing outside the
  * house with a phone anyway.

@@ -17,8 +17,10 @@
  * fall back to the default heading, so a bad URL never shows a broken one.
  *
  * Every claim here is one the site already makes elsewhere (Checkatrade score,
- * guarantees, process) or comes from the client's brief. The "typical project"
- * figures are from the brief and should be confirmed with Adam before launch.
+ * guarantees, process) or comes from the client's brief. There are no price
+ * figures on purpose: Adam's prices vary too much by job, so the line under the
+ * CTAs says what size of job we take on and the form's budget question does
+ * the filtering.
  */
 
 import { reviewsByTag, type ReviewTag } from "@/lib/site";
@@ -42,7 +44,7 @@ export type LandingPage = {
   eyebrow: string;
   h1: string;
   intro: string;
-  /** One line under the CTAs that sets the price expectation. */
+  /** One line under the CTAs that sets the size of job we take on (no prices: they vary too much by job). */
   priceLine: string;
   variants: Record<string, LandingVariant>;
   /** First line of the WhatsApp message, pre-filled for the visitor. */
@@ -124,7 +126,7 @@ export const landingPages: LandingPage[] = [
     h1: "Silicone render for new extensions and whole-house re-renders",
     intro:
       "A specialist rendering team, not a general builder. We survey your home, put the right system in writing, and finish each wall in one go so there are no joins.",
-    priceLine: "Most of our rendering projects start from £3,500.",
+    priceLine: "We specialise in whole elevations and whole houses, not small repairs.",
     variants: {
       silicone: {
         eyebrow: "Silicone render · K Rend · Weber · Parex",
@@ -252,7 +254,7 @@ export const landingPages: LandingPage[] = [
     faqs: [
       {
         q: "How much does silicone render cost?",
-        a: "It depends on the size of the walls, how much old render or pebbledash comes off, and access. Most of our projects start from £3,500, and a whole house is usually well above that. Every quote is written, itemised and includes scaffold, so the price you agree is the price you pay.",
+        a: "It depends on the size of the walls, how much old render or pebbledash comes off, and access. Every job is different, so we price it properly after a free survey. Every quote is written, itemised and includes scaffold, so the price you agree is the price you pay.",
       },
       {
         q: "Silicone or monocouche: which should I choose?",
@@ -290,7 +292,7 @@ export const landingPages: LandingPage[] = [
     h1: "Brick entrance walls, pillars and boundary walls, built to last",
     intro:
       "Walls that set off the front of your home, built on proper foundations with bricks matched to the house. Designed with you and built by our own bricklayers.",
-    priceLine: "A typical wall project for us is around £14,000.",
+    priceLine: "We specialise in substantial new walls, not small repairs.",
     variants: {
       entrance: {
         eyebrow: "Entrance walls & gate pillars",
@@ -402,7 +404,7 @@ export const landingPages: LandingPage[] = [
     faqs: [
       {
         q: "How much does a new entrance or boundary wall cost?",
-        a: "It depends on length, height, foundations, the brick you choose and how many pillars there are. A typical project for us is around £14,000. You'll get a written, itemised quote after the survey.",
+        a: "It depends on length, height, foundations, the brick you choose and how many pillars there are, so we price each one after a free survey. You'll get a written, itemised quote after the survey.",
       },
       {
         q: "Do I need planning permission?",
@@ -432,7 +434,7 @@ export const landingPages: LandingPage[] = [
     h1: "Full-house skims and replastering, done in one clean run",
     intro:
       "For renovations, new extensions and whole floors. Our own plasterers, a plan agreed up front, dust kept down, and walls left ready to decorate.",
-    priceLine: "A typical plastering project for us is around £4,500.",
+    priceLine: "We specialise in whole houses, whole floors and extensions, not small repairs.",
     variants: {
       fullhouse: {
         eyebrow: "Whole-house skim & replaster",
@@ -542,7 +544,7 @@ export const landingPages: LandingPage[] = [
     faqs: [
       {
         q: "How much does it cost to skim a whole house?",
-        a: "It depends on the number of rooms, ceilings and how much of the old plaster needs to come off. A typical plastering project for us is around £4,500. You'll get a written, itemised quote after the survey.",
+        a: "It depends on the number of rooms, ceilings and how much of the old plaster needs to come off, so we price each job after a free survey. You'll get a written, itemised quote after the survey.",
       },
       {
         q: "How long will it take?",
