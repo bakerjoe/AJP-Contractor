@@ -99,15 +99,16 @@ export default async function LandingPageRoute({ params }: Props) {
               <Suspense fallback={<Heading eyebrow={page.eyebrow} h1={page.h1} />}>
                 <MessageMatch eyebrow={page.eyebrow} h1={page.h1} variants={page.variants} />
               </Suspense>
+              {/* Stacked on phones so each photo is full width; side by side from tablet up. */}
               {page.heroBeforeAfter && (
-                <div className="mb-6 grid grid-cols-2 gap-[3px] border border-white/15 bg-white/15">
+                <div className="mb-6 grid grid-cols-1 gap-[3px] border border-white/15 bg-white/15 sm:grid-cols-2">
                   {(["before", "after"] as const).map((when) => (
                     <div key={when} className="relative">
                       <Photo
                         src={page.heroBeforeAfter![when].src}
                         alt={page.heroBeforeAfter![when].alt}
                         ratio="3 / 2"
-                        sizes="(min-width: 1224px) 295px, (min-width: 760px) 26vw, 50vw"
+                        sizes="(min-width: 1224px) 295px, (min-width: 760px) 26vw, (min-width: 640px) 50vw, 100vw"
                         eager
                       />
                       <span className="absolute top-2 left-2 bg-navy px-2 py-[2px] text-[12px] font-semibold capitalize text-white nav:top-3 nav:left-3 nav:px-3 nav:py-1 nav:text-[12.5px]">
