@@ -67,7 +67,7 @@ export const legalEntity = {
   icoRegistration: "[ICO registration number to be added]",
   /** Hosting provider named in the policy's processor list. */
   hostingProvider: "Vercel Inc.",
-  policyUpdated: "1 August 2026",
+  policyUpdated: "14 December 2026",
   retention: {
     unsuccessfulEnquiries: "12 months",
     customerRecords: "6 years",

@@ -68,9 +68,10 @@ export function CookieBanner() {
             Cookies on this site
           </p>
           <p className="mt-[6px] text-[14px] leading-[1.7] text-on-navy">
-            We&rsquo;d like to set Google Analytics cookies to see how visitors
-            find and use the site, so we can improve it. They are only set if
-            you accept &mdash; decline and nothing is stored on your device.{" "}
+            We&rsquo;d like to set Google cookies to see how visitors find and
+            use the site, and whether our Google ads lead to enquiries. We
+            don&rsquo;t use them for personalised ads. They are only set if you
+            accept &mdash; decline and nothing is stored on your device.{" "}
             <Link
               href="/privacy#cookies"
               className="text-white underline underline-offset-2 hover:text-on-navy"
